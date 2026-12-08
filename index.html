@@ -166,8 +166,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-85a7efb-1207.2227.icon.png" />
-<link rel="apple-touch-icon" href="gg-85a7efb-1207.2227.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-2679aa5-1208.1800.icon.png" />
+<link rel="apple-touch-icon" href="gg-2679aa5-1208.1800.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -195,7 +195,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-85a7efb-1207.2227.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-2679aa5-1208.1800.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -286,9 +286,76 @@ body {
 	setTimeout(function () { hint.style.opacity = '0'; }, 6000);
 }());
 		</script>
-		<script src="gg-85a7efb-1207.2227.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-85a7efb-1207.2227","experimentalVK":true,"fileSizes":{"gg-85a7efb-1207.2227.pck":9059276,"gg-85a7efb-1207.2227.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// Hush the game when nobody can see it (Dec 8, Mark and Matthew: "the music never
+// stops even if the tab or window is minimized"). The web build plays its sounds
+// as Web Audio nodes that keep going while the game itself is paused, so pausing
+// has to happen here: note every AudioContext the engine makes, suspend them all
+// when the page is hidden (another tab, a minimized window, a locked phone or a
+// switch to another app) and resume them when it comes back. Only contexts we
+// suspended are resumed, so the browser's own "tap to start sound" rule still
+// holds. window.ggAudioAway() reports it for tests and the console.
+(function () {
+	const Base = window.AudioContext || window.webkitAudioContext;
+	if (!Base) {
+		return;
+	}
+	const contexts = [];
+	const hushed = new Set();
+	function Tracked(options) {
+		const ctx = new Base(options);
+		contexts.push(ctx);
+		if (document.hidden && ctx.state === 'running') {
+			hush(ctx);
+		}
+		return ctx;
+	}
+	Tracked.prototype = Base.prototype;
+	window.AudioContext = Tracked;
+	if (window.webkitAudioContext) {
+		window.webkitAudioContext = Tracked;
+	}
+	function hush(ctx) {
+		if (ctx.state === 'running') {
+			hushed.add(ctx);
+			ctx.suspend().catch(function () {});
+		}
+	}
+	function wake() {
+		hushed.forEach(function (ctx) {
+			if (ctx.state === 'closed') {
+				hushed.delete(ctx);
+				return;
+			}
+			ctx.resume().then(function () { hushed.delete(ctx); }).catch(function () {});
+		});
+	}
+	function update() {
+		if (document.hidden) {
+			contexts.forEach(hush);
+		} else {
+			wake();
+		}
+	}
+	document.addEventListener('visibilitychange', update);
+	window.addEventListener('pagehide', function () { contexts.forEach(hush); });
+	window.addEventListener('pageshow', update);
+	// If a resume was refused (some phones want a fresh tap after coming back), the next tap or key wakes it.
+	['pointerdown', 'keydown', 'touchend'].forEach(function (kind) {
+		window.addEventListener(kind, function () {
+			if (!document.hidden && hushed.size > 0) {
+				wake();
+			}
+		}, true);
+	});
+	window.ggAudioAway = function () {
+		return contexts.map(function (ctx) { return ctx.state; }).join(',');
+	};
+}());
+		</script>
+		<script src="gg-2679aa5-1208.1800.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-2679aa5-1208.1800","experimentalVK":true,"fileSizes":{"gg-2679aa5-1208.1800.pck":9059724,"gg-2679aa5-1208.1800.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
