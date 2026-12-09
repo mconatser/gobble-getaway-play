@@ -1,0 +1,17 @@
+{
+	"name": "Gobble County",
+	"short_name": "Gobble County",
+	"description": "A cartoon turkey sneaking past bumbling hunters, plus a cozy farm, fishing and races.",
+	"id": "./",
+	"start_url": "./",
+	"scope": "./",
+	"display": "fullscreen",
+	"display_override": ["fullscreen", "standalone"],
+	"background_color": "#5b3943",
+	"theme_color": "#5b3943",
+	"icons": [
+		{"src": "app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+		{"src": "app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+		{"src": "app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+	]
+}
