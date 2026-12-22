@@ -8,7 +8,7 @@
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="apple-mobile-web-app-title" content="Gobble County">
 		<title>Gobble County</title>
-		<!-- Installable (Dec 8, Mark): "Install app" / "Add to Home screen" opens the game full screen with its own icon. A manifest only, no service worker, so nothing is cached and every update still arrives the usual way. -->
+		<!-- Installable (Dec 8, Mark): "Install app" / "Add to Home screen" opens the game with its own icon and no address bar. ("standalone", not "fullscreen": Dec 22, Mark had to fight his phone to get out of it; the phone's own buttons stay.) A manifest only, no service worker, so nothing is cached and every update still arrives the usual way. -->
 		<link rel="manifest" href="manifest.webmanifest">
 		<meta name="theme-color" content="#5b3943">
 		<meta name="description" content="A scaredy turkey's whole county: sneak past bumbling hunters, fish, race boats, mow lawns and visit the farm. Free, right in your browser: phones, Chromebooks and computers.">
@@ -152,6 +152,42 @@ body {
 	padding: 4px 8px;
 }
 
+/* (Dec 22) Android and computers: the browser says when the game can be
+   installed; a one-time offer with a button (SETTINGS has it too). */
+#install-tip {
+	position: fixed;
+	bottom: 10px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 4;
+	display: none;
+	align-items: center;
+	gap: 12px;
+	max-width: 94%;
+	padding: 8px 10px 8px 16px;
+	border: 2px solid #ffd36b;
+	border-radius: 14px;
+	background: rgba(20, 12, 6, 0.94);
+	color: #fff3d6;
+	font: 600 15px/1.25 'Noto Sans', Arial, sans-serif;
+}
+
+#install-tip button {
+	border: 0;
+	border-radius: 999px;
+	padding: 10px 16px;
+	font: 700 15px/1 'Noto Sans', Arial, sans-serif;
+	background: #f28220;
+	color: white;
+	white-space: nowrap;
+}
+
+#install-tip button.no {
+	background: none;
+	color: #ffd36b;
+	padding: 10px 6px;
+}
+
 /* Gobble Getaway: a short "turn sideways" hint for phones held upright. */
 #turn-hint {
 	position: fixed;
@@ -169,8 +205,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-edbe982-1222.1604.icon.png" />
-<link rel="apple-touch-icon" href="gg-edbe982-1222.1604.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-1baf499-1222.1618.icon.png" />
+<link rel="apple-touch-icon" href="gg-1baf499-1222.1618.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -198,7 +234,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-edbe982-1222.1604.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-1baf499-1222.1618.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -206,6 +242,48 @@ body {
 		<div id="turn-hint">Turn your phone sideways for the best view</div>
 		<button id="full-btn" type="button">&#x26F6; Full screen</button>
 		<div id="ios-tip">&#x1F4F2; Play full screen: tap <b>Share</b> &#x2191; then <b>&ldquo;Add to Home Screen&rdquo;</b><button type="button" aria-label="Close">&times;</button></div>
+		<div id="install-tip"><span>Put Gobble County on your home screen?</span><button type="button" class="yes">INSTALL</button><button type="button" class="no">Not now</button></div>
+		<script>
+// (Dec 22) Installing: ggInstallable() and ggInstall() for SETTINGS, and the
+// offer above, once per device. ggApp(): opened from its own icon.
+(function () {
+	const tip = document.getElementById('install-tip');
+	let offer = null;
+	const app = window.navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(function (m) {
+		return window.matchMedia('(display-mode: ' + m + ')').matches;
+	});
+	window.ggApp = function () { return app; };
+	window.ggInstallable = function () { return !!offer; };
+	window.ggInstall = function () {
+		tip.style.display = 'none';
+		if (offer) {
+			const ask = offer;
+			offer = null;
+			ask.prompt();
+		}
+	};
+	function done() {
+		tip.style.display = 'none';
+		try { localStorage.setItem('gg-install-tip', 'closed'); } catch (e) { /* Fine. */ }
+	}
+	window.addEventListener('beforeinstallprompt', function (event) {
+		event.preventDefault();
+		offer = event;
+		let seen = false;
+		try { seen = localStorage.getItem('gg-install-tip') === 'closed'; } catch (e) { /* Private mode. */ }
+		if (!seen && !app && navigator.maxTouchPoints > 0) {
+			tip.style.display = 'flex';
+			setTimeout(function () { tip.style.display = 'none'; }, 25000);
+		}
+	});
+	window.addEventListener('appinstalled', done);
+	['touchend', 'click'].forEach(function (kind) { // (A tap here isn't the first tap that goes full screen.)
+		tip.addEventListener(kind, function (event) { event.stopPropagation(); });
+	});
+	tip.querySelector('.yes').addEventListener('click', function () { done(); window.ggInstall(); });
+	tip.querySelector('.no').addEventListener('click', done);
+}());
+		</script>
 		<script>
 (function () {
 	const ua = navigator.userAgent;
@@ -236,7 +314,7 @@ body {
 (function () {
 	const el = document.documentElement;
 	const request = el.requestFullscreen || el.webkitRequestFullscreen;
-	if (!(navigator.maxTouchPoints > 0) || !request) {
+	if (!(navigator.maxTouchPoints > 0) || !request || window.ggApp()) { // (Installed: no address bar to hide, and the phone's own buttons should stay.)
 		return;
 	}
 	const btn = document.getElementById('full-btn');
@@ -356,9 +434,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-edbe982-1222.1604.js"></script>
+		<script src="gg-1baf499-1222.1618.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-edbe982-1222.1604.pck":11479272,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-edbe982-1222.1604.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-1baf499-1222.1618.pck":12858936,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-1baf499-1222.1618.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
