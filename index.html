@@ -243,8 +243,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-9ba7866-1223.1229.icon.png" />
-<link rel="apple-touch-icon" href="gg-9ba7866-1223.1229.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-5447cff-1223.1253.icon.png" />
+<link rel="apple-touch-icon" href="gg-5447cff-1223.1253.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -341,15 +341,19 @@ body {
 				// the page away while you're in another app; nothing a page does can stop
 				// that. So at least it comes back to what you were doing.
 				document.addEventListener('visibilitychange', function () {
-					if (!document.hidden) { return; }
+					if (!document.hidden) { window.ggKeep('gg:was', ''); return; } // (Still here: nothing to come back to.)
 					var doing = window.ggKept('gg:open').split('|')[0];
 					if (doing) { window.ggKeep('gg:was', doing + '|' + Date.now()); }
 				}, true);
+				// (Same day, Mark again: "it started me from the beginning". It used to ask the
+				// browser whether this was a reload; a game on the home screen is closed
+				// outright instead, and opening it again is no reload. The note is enough:
+				// it's only left when the page went while it was hidden. Read at once, before
+				// a page that starts hidden and then shows takes the note away.)
+				var left = window.ggKept('gg:was').split('|');
 				window.ggResume = function () {
-					var was = window.ggKept('gg:was').split('|'), again = document.wasDiscarded === true;
 					window.ggKeep('gg:was', '');
-					try { again = again || performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) {}
-					return again && was.length === 2 && Date.now() - Number(was[1]) < 45 * 60000 ? was[0] : '';
+					return left.length === 2 && Date.now() - Number(left[1]) < 3 * 3600000 ? left[0] : '';
 				};
 			}());
 		</script>
@@ -362,7 +366,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-9ba7866-1223.1229.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-5447cff-1223.1253.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -562,9 +566,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-9ba7866-1223.1229.js"></script>
+		<script src="gg-5447cff-1223.1253.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-9ba7866-1223.1229.pck":14404164,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-9ba7866-1223.1229.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-5447cff-1223.1253.pck":14521764,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-5447cff-1223.1253.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
