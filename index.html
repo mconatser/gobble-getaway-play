@@ -200,22 +200,29 @@ body {
 	position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(var(--sky), var(--sky2) 82%);
 	font-family: ui-rounded, 'Noto Sans', 'Segoe UI', system-ui, sans-serif; color: #fff8e6; transition: opacity 0.35s; touch-action: none;
 }
-#gg-load.gone { opacity: 0; pointer-events: none; }
+#gg-load.gone { opacity: 0; pointer-events: none; transition: opacity 0.35s 0.22s; } /* (A beat for the turkey to reach the door.) */
 #gg-load.off { display: none; }
 #gg-load.snow { --sky: #26356e; --sky2: #b7c6ee; --orb: #fffbe6; }
 #gg-load.water { --sky: #3b97d3; --sky2: #ffe6bd; }
 #gg-load.farm { --sky: #5fa9e6; --sky2: #ffe6ae; }
 #gg-load.nest { --sky: #5b4a94; --sky2: #ffb98a; --orb: #ffe7a8; }
 #gg-load .orb { position: absolute; right: 12%; top: 9%; width: 15vmin; height: 15vmin; border-radius: 50%; background: var(--orb); box-shadow: 0 0 9vmin var(--orb); }
-#gg-load .band { position: absolute; left: 0; bottom: 0; width: 520vmin; display: flex; will-change: transform; animation: gg-slide linear infinite; }
-#gg-load .band svg { width: 260vmin; height: 100%; flex: none; display: block; overflow: visible; }
-#gg-load .far { height: 52vmin; animation-duration: 95s; }
-#gg-load .mid { height: 42vmin; animation-duration: 38s; }
-#gg-load .low { height: 22vmin; animation-duration: 14s; }
-@keyframes gg-slide { to { transform: translateX(-260vmin); } }
-#gg-load .walker { position: absolute; left: 50%; bottom: 7.5vmin; width: 36vmin; height: 33vmin; margin-left: -14vmin; }
+#gg-load .band { position: absolute; left: 0; bottom: 0; width: 100%; }
+#gg-load .band svg { width: 260vmin; margin-left: -8vmin; height: 100%; flex: none; display: block; overflow: visible; }
+#gg-load .far { height: 52vmin; }
+#gg-load .mid { height: 42vmin; }
+#gg-load .low { height: 22vmin; }
+/* The turkey IS the progress bar (Dec 23, Mark: "do that cleverly visually... with
+   how the turkey moves or it getting across the screen"): it sets off on the
+   left, eats the acorns along the path, and gets to the door when it's ready. */
+#gg-load .trek { position: absolute; left: 0; bottom: 0; width: 0; height: 100%; will-change: transform; transform: translateX(4vmin); transition: transform 0.3s; }
+#gg-load .goal { position: absolute; right: 2vmin; bottom: 13vmin; width: 36vmin; height: 40vmin; }
+#gg-load .goal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#gg-load .crumb { position: absolute; bottom: 5.5vmin; width: 5vmin; height: 5vmin; will-change: transform, opacity; }
+#gg-load .crumb svg { width: 100%; height: 100%; display: block; }
+#gg-load .walker { position: absolute; left: 0; bottom: 7.5vmin; width: 36vmin; height: 33vmin; }
 #gg-load .walker > * , #gg-load .poult > * { position: absolute; inset: 0; will-change: transform; }
-#gg-load .walker svg, #gg-load .poult svg, #gg-load .acorn svg, #gg-load .peek svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#gg-load .walker svg, #gg-load .poult svg, #gg-load .peek svg { width: 100%; height: 100%; display: block; overflow: visible; }
 #gg-load .bob { animation: gg-bob 0.36s ease-in-out infinite alternate; }
 #gg-load .tail { transform-origin: 34% 56%; animation: gg-tail 0.72s ease-in-out infinite alternate; }
 #gg-load .head { animation: gg-head 0.72s ease-in-out infinite; }
@@ -230,12 +237,8 @@ body {
 #gg-load .poult .foot { transform-origin: 50% 72%; animation: gg-step 0.4s linear infinite; }
 #gg-load .poult .foot.b { animation-delay: -0.2s; }
 @keyframes gg-hop { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-1.3vmin) rotate(6deg); } }
-#gg-load .acorn { position: absolute; left: 50%; bottom: 7.2vmin; width: 7vmin; height: 7vmin; margin-left: 32vmin; will-change: transform; animation: gg-chase 5s ease-in-out infinite; }
-#gg-load .acorn div { width: 100%; height: 100%; will-change: transform; animation: gg-roll 0.9s linear infinite; }
-@keyframes gg-chase { 0%, 100% { transform: translate(0, 0); } 22% { transform: translate(7vmin, -5vmin); } 34% { transform: translate(11vmin, 0); } 70% { transform: translate(-7vmin, 0); } }
-@keyframes gg-roll { to { transform: rotate(360deg); } }
 /* Somebody's looking for a turkey, and always a moment too late. */
-#gg-load .peek { position: absolute; left: 50%; bottom: 14vmin; width: 22vmin; height: 24vmin; margin-left: -74vmin; overflow: hidden; }
+#gg-load .peek { position: absolute; left: 30%; bottom: 14vmin; width: 22vmin; height: 24vmin; overflow: hidden; }
 #gg-load .peek div { width: 100%; height: 100%; will-change: transform; transform: translateY(102%); animation: gg-peek 9s ease-in-out 1.5s infinite; }
 @keyframes gg-peek { 0%, 8%, 62%, 100% { transform: translateY(102%); } 14%, 22% { transform: translateY(42%); } 28% { transform: translate(3%, 6%); } 36% { transform: translate(-6%, 6%) rotate(-5deg); } 48% { transform: translate(6%, 6%) rotate(5deg); } 54% { transform: translateY(102%); } }
 #gg-load .birds { position: absolute; left: -16vmin; top: 42%; width: 15vmin; height: 8vmin; will-change: transform; animation: gg-fly 21s linear infinite; }
@@ -254,13 +257,7 @@ body {
 #gg-load .tip { position: absolute; left: 0; right: 0; font-size: clamp(14px, 4vmin, 28px); font-weight: 700; opacity: 0; will-change: opacity; animation: gg-tip 13.5s linear infinite; }
 #gg-load .tip:nth-child(2) { animation-delay: 4.5s; } #gg-load .tip:nth-child(3) { animation-delay: 9s; }
 @keyframes gg-tip { 0% { opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
-#gg-load .going { position: absolute; left: 50%; bottom: 1.4vmin; width: 104vmin; max-width: 92%; transform: translateX(-50%); display: flex; align-items: center; gap: 2vmin; }
-#gg-load .track { position: relative; flex: 1; height: 3vmin; min-height: 11px; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: rgba(58, 29, 16, 0.55); overflow: hidden; }
-#gg-load .fill { height: 100%; border-radius: 99px; background: #ffc53a; transform-origin: 0 50%; transform: scaleX(0.02); will-change: transform; }
-/* The number: a strip of 0% to 100% sliding behind a window, so it counts up on the graphics chip too. */
-#gg-load .pct { height: max(5.4vmin, 20px); width: 4.2em; overflow: hidden; font-size: clamp(16px, 4.3vmin, 32px); line-height: max(5.4vmin, 20px); font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 0.3vmin 0 rgba(58, 29, 16, 0.7), 0 0 1.2vmin rgba(58, 29, 16, 0.6); }
-#gg-load .strip { will-change: transform; } #gg-load .strip span { display: block; height: max(5.4vmin, 20px); line-height: max(5.4vmin, 20px); }
-@media (prefers-reduced-motion: reduce) { #gg-load .flakes, #gg-load .acorn, #gg-load .peek div { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #gg-load .flakes, #gg-load .peek div { animation: none; } }
 /* Gobble Getaway: a short "turn sideways" hint for phones held upright. */
 #turn-hint {
 	position: fixed;
@@ -278,8 +275,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-613cf44-1223.1523.icon.png" />
-<link rel="apple-touch-icon" href="gg-613cf44-1223.1523.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-1ea0568-1223.1617.icon.png" />
+<link rel="apple-touch-icon" href="gg-1ea0568-1223.1617.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -344,15 +341,15 @@ body {
 			<div class="band mid"></div>
 			<div class="peek"><div></div></div>
 			<div class="band low"></div>
-			<div class="acorn"><div></div></div>
-			<div class="walker"></div>
+			<div class="goal"></div>
+			<div class="crumbs"></div>
+			<div class="trek"><div class="walker"></div></div>
 			<div class="flakes"></div>
 			<div class="words"><p class="hello">Good to see you</p><p class="where">Gobble County</p><div class="tips"><p class="tip"></p><p class="tip"></p><p class="tip"></p></div></div>
-			<div class="going"><div class="track"><div class="fill"></div></div><div class="pct"><div class="strip"></div></div></div>
 		</div>
 		<script>
 			(function () {
-				var box = document.getElementById('gg-load'), where = box.querySelector('.where'), hello = box.querySelector('.hello'), tips = box.querySelectorAll('.tip'), fill = box.querySelector('.fill'), hide = 0;
+				var box = document.getElementById('gg-load'), where = box.querySelector('.where'), hello = box.querySelector('.hello'), tips = box.querySelectorAll('.tip'), trek = box.querySelector('.trek'), crumbs = [], hide = 0;
 				function part(name) { return box.querySelector(name); }
 				function tell(lines) { for (var i = 0; i < 3; i++) { tips[i].textContent = lines[i % lines.length]; tips[i].style.animation = 'none'; } void box.offsetWidth; for (i = 0; i < 3; i++) { tips[i].style.animation = ''; } }
 				// --- The art. O: the outline, the same as the menu icons' (tools/make_menu_icons.py).
@@ -397,7 +394,7 @@ body {
 					var d = 'M0 ' + h + ' V' + y, n = 4, w = 2600 / n;
 					for (var i = 0; i < n; i++) { d += ' Q' + (w * (i + 0.25)) + ' ' + (y - bump * 1.4) + ' ' + (w * (i + 0.5)) + ' ' + y + ' T' + (w * (i + 1)) + ' ' + y; }
 					var one = '<svg viewBox="0 0 2600 ' + h + '" aria-hidden="true">' + extra[0] + '<path d="' + d + ' V' + h + ' Z" fill="' + fillc + '"/>' + extra[1] + '</svg>';
-					return one + one;
+					return one;
 				}
 				function row(things, y, k, wave) {
 					var out = '', w = 2600 / things.length;
@@ -408,7 +405,9 @@ body {
 					return out;
 				}
 				function legs(x, y, len, w) { return '<svg viewBox="0 0 240 220">' + L('M' + x + ' ' + y + ' v' + len + ' l-13 7 m13 -7 l17 7', '#3a1d10', w + 7) + L('M' + x + ' ' + y + ' v' + len + ' l-13 7 m13 -7 l17 7', '#f58a2a', w) + '</svg>'; }
+				var GOAL = { wood: 'oak', snow: 'cabin', water: 'light', farm: 'barn', nest: 'cottage' };
 				function draw(look, xmas) {
+					part('.goal').innerHTML = '<svg viewBox="-90 -178 180 190">' + at(0, 6, 1.12, A[GOAL[look] || 'oak'] + (GOAL[look] === 'oak' || !GOAL[look] ? at(-62, 4, 0.72, A.sign) : '')) + '</svg>';
 					var k = LOOKS[look] || LOOKS.wood, sea = look === 'water';
 					part('.far').innerHTML = hills(520, 150, 70, k[0], ['', '']);
 					part('.mid').innerHTML = hills(420, 205, sea ? 0 : 34, k[1], [sea ? row(k[3], 214, 1.05) : '', sea ? L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (60 + i * 200) + ' ' + (236 + (i % 3) * 22) + ' q15 -10 30 0 t30 0'; }).join(' '), '#bfe8f7', 5) : row(k[3], 212, 1.05, 24)]);
@@ -423,71 +422,79 @@ body {
 						+ '<div class="leg b">' + legs(124, 156, 44, 9) + '</div>';
 					box.querySelectorAll('.poult').forEach(function (n) { n.remove(); });
 					['#ffd97a', '#e8b27a', '#fff0cf'].forEach(function (c, i) {
-						var n = document.createElement('div'); n.className = 'poult'; n.style.left = 'calc(50% - ' + (29 + i * 11.5) + 'vmin)';
+						var n = document.createElement('div'); n.className = 'poult'; n.style.left = (-9 - i * 11) + 'vmin';
 						n.innerHTML = '<div class="foot"><svg viewBox="0 0 100 100">' + L('M46 68 v20 h9', '#c96a14', 6) + '</svg></div><div class="foot b"><svg viewBox="0 0 100 100">' + L('M54 68 v20 h9', '#c96a14', 6) + '</svg></div><div class="hop" style="animation-delay:-' + (i * 0.13) + 's"><svg viewBox="0 0 100 100">' + P('M24 54 L6 40 L12 62 Z', c) + E(46, 56, 28, 23, c) + E(64, 34, 19, 18, c) + P('M80 32 L96 38 L80 44 Z', '#ffb52e') + '<circle cx="68" cy="32" r="4" fill="#1d120b"/>' + P('M34 54 Q46 48 54 58 Q44 68 34 54 Z', '#fff8e0') + (xmas && i === 1 ? P('M50 22 Q56 2 74 4 L78 22 Q64 14 50 22 Z', '#e2503c') + E(76, 4, 5, 5, '#fff') : '') + '</svg></div>';
-						box.insertBefore(n, part('.walker'));
+						trek.insertBefore(n, part('.walker'));
 					});
 				}
-				part('.acorn div').innerHTML = '<svg viewBox="0 0 100 100">' + P('M50 94 C28 84 22 64 24 46 H76 C78 64 72 84 50 94 Z', '#e0a868') + P('M16 46 C16 20 84 20 84 46 C84 54 16 54 16 46 Z', '#9a5a30') + L('M50 24 V10', '#3a1d10', 8) + L('M36 58 Q36 68 42 76', '#fff0cf', 6) + '</svg>';
+				var ACORN = '<svg viewBox="0 0 100 100">' + P('M50 94 C28 84 22 64 24 46 H76 C78 64 72 84 50 94 Z', '#e0a868') + P('M16 46 C16 20 84 20 84 46 C84 54 16 54 16 46 Z', '#9a5a30') + L('M50 24 V10', '#3a1d10', 8) + L('M36 58 Q36 68 42 76', '#fff0cf', 6) + '</svg>';
 				part('.peek div').innerHTML = '<svg viewBox="0 0 220 240">' + P('M36 240 Q40 168 110 164 Q180 168 184 240 Z', '#d0402f') + L('M78 172 V236 M142 172 V236 M44 204 H176', '#7d1f17', 7) + E(110, 116, 52, 50, '#f3c096') + P('M60 126 Q62 176 110 178 Q158 176 160 126 Q138 146 110 134 Q82 146 60 126 Z', '#8a4a24') + E(92, 108, 11, 13, '#fff') + E(130, 108, 11, 13, '#fff') + '<circle cx="96" cy="109" r="5" fill="#1d120b"/><circle cx="134" cy="109" r="5" fill="#1d120b"/>' + E(112, 128, 13, 10, '#e89a78') + P('M54 92 Q52 38 110 36 Q168 38 166 92 Q110 74 54 92 Z', '#f58a2a') + P('M48 96 Q110 70 200 98 Q180 110 160 98 Q110 82 56 104 Z', '#c9641a') + '<text x="186" y="60" font-size="64" font-weight="900" fill="#ffcf4a" stroke="#3a1d10" stroke-width="7" paint-order="stroke" font-family="sans-serif">?</text></svg>';
 				var month = new Date().getMonth(), xmas = month === 11;
 				if (xmas) { box.className = 'snow flurry'; }
 				draw(xmas ? 'snow' : 'nest', xmas);
 				var first = ['The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
 				tell(first.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
-				// --- How far along (Dec 23; Sarah: "it just looked like a turkey walking forever").
-				// Building a place is one long job, and nothing in the page can count
-				// while it runs. So the bar and the number get their orders before it
-				// starts: to 92% in the time this place took on this device last time,
-				// then slower and slower. Both are transforms (see the note in the styles).
-				var strip = box.querySelector('.strip'), moves = [], from = 0, startedAt = 0, what = '';
-				for (var n = 0; n <= 100; n++) { strip.appendChild(document.createElement('span')).textContent = n + '%'; }
+				// --- How far along (Dec 23; Sarah: "it just looked like a turkey walking forever";
+				// Mark: "no way to mathematically determine the loading time?"). Building a
+				// place is one long job, and nothing in the page can count while it runs. But
+				// it can be worked out: the game says how much work this place is (`load`,
+				// measured: 1 = an easy one; Game.LOAD_WORK), and every load so far says how
+				// fast this device gets through work. A place it's been to before goes by its
+				// own time. The walk gets its orders before the job starts: 92% of the way in
+				// that time, then slower and slower, never quite there till it's done.
+				var CRUMBS = 9, moves = [], from = 0, startedAt = 0, what = '', load = 1;
+				for (var n = 0; n < CRUMBS; n++) {
+					var one = document.createElement('div'); one.className = 'crumb'; one.innerHTML = ACORN;
+					part('.crumbs').appendChild(one); crumbs.push({ el: one, at: 0.12 + 0.8 * n / (CRUMBS - 1) });
+				}
+				function spot(share) { return 'translateX(calc(4vmin + (100vw - 68vmin) * ' + share.toFixed(4) + '))'; }
+				crumbs.forEach(function (c) { c.el.style.left = 'calc(4vmin + 31vmin + (100vw - 68vmin) * ' + c.at.toFixed(4) + ')'; }); // (Under the beak as it gets there.)
 				function stop() { moves.forEach(function (m) { m.cancel(); }); moves = []; }
 				function show(share) {
 					stop(); from = Math.max(0, Math.min(1, share));
-					fill.style.transform = 'scaleX(' + Math.max(0.02, from) + ')';
-					strip.style.transform = 'translateY(' + (-Math.round(from * 100) / 1.01) + '%)';
+					trek.style.transform = spot(from);
+					crumbs.forEach(function (c) { c.el.style.opacity = c.at <= from ? 0 : 1; });
 				}
 				window.ggBar = show;
 				function glide(ms) {
-					var a = Math.round(from * 100), up = [[a, 0], [92, 0.3], [97, 0.6], [99, 1]];
+					var up = [[from, 0], [Math.max(from, 0.92), 0.3], [0.97, 0.6], [0.99, 1]], opts = { duration: ms / 0.3, fill: 'forwards' };
 					stop();
-					function run(el, frame) {
-						if (!el.animate) { return; }
-						moves.push(el.animate(up.map(function (u, i) {
-							var f = { transform: frame(u[0]), offset: u[1] };
-							if (el === strip && i < 3) { f.easing = 'steps(' + Math.max(1, up[i + 1][0] - u[0]) + ', end)'; }
-							return f;
-						}), { duration: ms / 0.3, fill: 'forwards' }));
-					}
-					run(fill, function (v) { return 'scaleX(' + Math.max(0.02, v / 100) + ')'; });
-					run(strip, function (v) { return 'translateY(' + (-v / 1.01) + '%)'; });
+					if (!trek.animate) { return; }
+					moves.push(trek.animate(up.map(function (u) { return { transform: spot(u[0]), offset: u[1] }; }), opts));
+					crumbs.forEach(function (c) {
+						if (c.at <= from) { return; }
+						var when = 0.3 * (c.at - from) / Math.max(0.01, 0.92 - from);
+						moves.push(c.el.animate([{ opacity: 1, transform: 'none', offset: 0 }, { opacity: 1, transform: 'none', offset: when }, { opacity: 0, transform: 'translateY(-7vmin) scale(0.3)', offset: when + 0.012 }, { opacity: 0, transform: 'translateY(-7vmin) scale(0.3)', offset: 1 }], opts));
+					});
 				}
-				function times() { try { return JSON.parse(window.ggKept('gg:loads')) || {}; } catch (e) { return {}; } }
-				// This one's last time, or about what other places take here.
+				function times() { try { return JSON.parse(window.ggKept('gg:work')) || {}; } catch (e) { return {}; } }
 				function guess(name) {
-					var t = times(), all = Object.keys(t).filter(function (k) { return k !== 'start'; }).map(function (k) { return t[k]; }).sort(function (x, y) { return x - y; });
-					return t[name] || (name !== 'start' && all.length ? all[Math.floor(all.length / 2)] : 8000);
+					var t = times(), rates = Object.keys(t).map(function (k) { return t[k][0] / t[k][1]; }).sort(function (x, y) { return x - y; });
+					if (t[name]) { return t[name][0]; }
+					return load * (rates.length ? rates[Math.floor(rates.length / 2)] : navigator.maxTouchPoints > 0 ? 4500 : 1800);
 				}
-				function begin(name) { what = name; startedAt = performance.now(); glide(Math.max(700, Math.min(40000, guess(name)))); }
+				function begin(name, work) { what = name; load = work || 1; startedAt = performance.now(); glide(Math.max(700, Math.min(60000, guess(name)))); }
+				// The last few steps in a hurry, so it does get there.
 				function finish() {
 					if (startedAt) {
 						var t = times(), took = Math.round(performance.now() - startedAt);
-						t[what] = t[what] ? Math.round((t[what] + took * 2) / 3) : took;
-						window.ggKeep('gg:loads', JSON.stringify(t)); startedAt = 0;
+						t[what] = [t[what] ? Math.round((t[what][0] + took * 2) / 3) : took, load];
+						window.ggKeep('gg:work', JSON.stringify(t)); startedAt = 0;
 					}
+					var now = getComputedStyle(trek).transform;
 					show(1);
+					if (trek.animate && now !== 'none') { trek.animate([{ transform: now }, { transform: spot(1) }], { duration: 320, easing: 'ease-out' }); }
 				}
-				window.ggStarting = function () { begin('start'); };
+				window.ggStarting = function () { begin('start', 2.6); };
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
-				window.ggLoading = function (text, look, lines, hi) {
+				window.ggLoading = function (text, look, lines, hi, work) {
 					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
-					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text);
+					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
 				};
 				window.ggLoaded = function () {
 					finish();
-					box.classList.add('gone'); clearTimeout(hide); clearTimeout(window.ggBoot);
-					hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker'].forEach(function (n) { part(n).innerHTML = ''; }); }, 400); // (Emptied: its layers give their memory back.)
+					clearTimeout(hide); clearTimeout(window.ggBoot); box.classList.add('gone');
+					hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker', '.goal'].forEach(function (n) { part(n).innerHTML = ''; }); }, 620); // (Emptied: its layers give their memory back.)
 				};
 				// (Dec 23, Mark: "when I switch back and forth between you and the game it's
 				// like it has to completely reload".) A phone that's short of memory throws
@@ -519,7 +526,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-613cf44-1223.1523.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-1ea0568-1223.1617.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -719,9 +726,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-613cf44-1223.1523.js"></script>
+		<script src="gg-1ea0568-1223.1617.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-613cf44-1223.1523.pck":14830408,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-613cf44-1223.1523.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-1ea0568-1223.1617.pck":14836604,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-1ea0568-1223.1617.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -922,7 +929,7 @@ window.ggSharePhoto = function (b64, name, text) {
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					window.ggBar(current / total * 0.5);
+					window.ggBar(current / total * 0.35);
 					statusProgress.value = current;
 					statusProgress.max = total;
 				} else {
