@@ -254,9 +254,12 @@ body {
 #gg-load .tip { position: absolute; left: 0; right: 0; font-size: clamp(14px, 4vmin, 28px); font-weight: 700; opacity: 0; will-change: opacity; animation: gg-tip 13.5s linear infinite; }
 #gg-load .tip:nth-child(2) { animation-delay: 4.5s; } #gg-load .tip:nth-child(3) { animation-delay: 9s; }
 @keyframes gg-tip { 0% { opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
-#gg-load .track { position: absolute; left: 25%; right: 25%; bottom: 2.4vmin; height: 1.8vmin; min-height: 8px; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: rgba(58, 29, 16, 0.55); overflow: hidden; }
-#gg-load .fill { height: 100%; border-radius: 99px; background: #ffc53a; transform-origin: 0 50%; transform: scaleX(0.02); transition: transform 0.3s; will-change: transform; }
-#gg-load.between .track { display: none; }
+#gg-load .going { position: absolute; left: 50%; bottom: 1.4vmin; width: 104vmin; max-width: 92%; transform: translateX(-50%); display: flex; align-items: center; gap: 2vmin; }
+#gg-load .track { position: relative; flex: 1; height: 3vmin; min-height: 11px; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: rgba(58, 29, 16, 0.55); overflow: hidden; }
+#gg-load .fill { height: 100%; border-radius: 99px; background: #ffc53a; transform-origin: 0 50%; transform: scaleX(0.02); will-change: transform; }
+/* The number: a strip of 0% to 100% sliding behind a window, so it counts up on the graphics chip too. */
+#gg-load .pct { height: max(5.4vmin, 20px); width: 4.2em; overflow: hidden; font-size: clamp(16px, 4.3vmin, 32px); line-height: max(5.4vmin, 20px); font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 0.3vmin 0 rgba(58, 29, 16, 0.7), 0 0 1.2vmin rgba(58, 29, 16, 0.6); }
+#gg-load .strip { will-change: transform; } #gg-load .strip span { display: block; height: max(5.4vmin, 20px); line-height: max(5.4vmin, 20px); }
 @media (prefers-reduced-motion: reduce) { #gg-load .flakes, #gg-load .acorn, #gg-load .peek div { animation: none; } }
 /* Gobble Getaway: a short "turn sideways" hint for phones held upright. */
 #turn-hint {
@@ -275,8 +278,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-e7717d4-1223.1356.icon.png" />
-<link rel="apple-touch-icon" href="gg-e7717d4-1223.1356.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-c989ba2-1223.1445.icon.png" />
+<link rel="apple-touch-icon" href="gg-c989ba2-1223.1445.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -345,7 +348,7 @@ body {
 			<div class="walker"></div>
 			<div class="flakes"></div>
 			<div class="words"><p class="hello">Good to see you</p><p class="where">Gobble County</p><div class="tips"><p class="tip"></p><p class="tip"></p><p class="tip"></p></div></div>
-			<div class="track"><div class="fill"></div></div>
+			<div class="going"><div class="track"><div class="fill"></div></div><div class="pct"><div class="strip"></div></div></div>
 		</div>
 		<script>
 			(function () {
@@ -432,24 +435,57 @@ body {
 				draw(xmas ? 'snow' : 'nest', xmas);
 				var first = ['The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
 				tell(first.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
-				window.ggBar = function (share) { fill.style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, share)) + ')'; };
+				// --- How far along (Dec 23; Sarah: "it just looked like a turkey walking forever").
+				// Building a place is one long job, and nothing in the page can count
+				// while it runs. So the bar and the number get their orders before it
+				// starts: to 92% in the time this place took on this device last time,
+				// then slower and slower. Both are transforms (see the note in the styles).
+				var strip = box.querySelector('.strip'), moves = [], from = 0, startedAt = 0, what = '';
+				for (var n = 0; n <= 100; n++) { strip.appendChild(document.createElement('span')).textContent = n + '%'; }
+				function stop() { moves.forEach(function (m) { m.cancel(); }); moves = []; }
+				function show(share) {
+					stop(); from = Math.max(0, Math.min(1, share));
+					fill.style.transform = 'scaleX(' + Math.max(0.02, from) + ')';
+					strip.style.transform = 'translateY(' + (-Math.round(from * 100) / 1.01) + '%)';
+				}
+				window.ggBar = show;
+				function glide(ms) {
+					var a = Math.round(from * 100), up = [[a, 0], [92, 0.3], [97, 0.6], [99, 1]];
+					stop();
+					function run(el, frame) {
+						if (!el.animate) { return; }
+						moves.push(el.animate(up.map(function (u, i) {
+							var f = { transform: frame(u[0]), offset: u[1] };
+							if (el === strip && i < 3) { f.easing = 'steps(' + Math.max(1, up[i + 1][0] - u[0]) + ', end)'; }
+							return f;
+						}), { duration: ms / 0.3, fill: 'forwards' }));
+					}
+					run(fill, function (v) { return 'scaleX(' + Math.max(0.02, v / 100) + ')'; });
+					run(strip, function (v) { return 'translateY(' + (-v / 1.01) + '%)'; });
+				}
+				function times() { try { return JSON.parse(window.ggKept('gg:loads')) || {}; } catch (e) { return {}; } }
+				// This one's last time, or about what other places take here.
+				function guess(name) {
+					var t = times(), all = Object.keys(t).filter(function (k) { return k !== 'start'; }).map(function (k) { return t[k]; }).sort(function (x, y) { return x - y; });
+					return t[name] || (name !== 'start' && all.length ? all[Math.floor(all.length / 2)] : 8000);
+				}
+				function begin(name) { what = name; startedAt = performance.now(); glide(Math.max(700, Math.min(40000, guess(name)))); }
+				function finish() {
+					if (startedAt) {
+						var t = times(), took = Math.round(performance.now() - startedAt);
+						t[what] = t[what] ? Math.round((t[what] + took * 2) / 3) : took;
+						window.ggKeep('gg:loads', JSON.stringify(t)); startedAt = 0;
+					}
+					show(1);
+				}
+				window.ggStarting = function () { begin('start'); };
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
 				window.ggLoading = function (text, look, lines, hi) {
 					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
-					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines));
-				};
-				// (Dec 23, Mark: "the turkey and the loading bar freeze near the end".) Starting
-				// the engine is one long job the page can't draw during, so the bar gets
-				// its orders first: glide to nearly full in about the time it took last
-				// time, on the graphics chip (transform only).
-				window.ggStarting = function () {
-					var took = Number(window.ggKept('gg:start')) || 9000;
-					window.ggStartedAt = performance.now();
-					fill.style.transition = 'transform ' + Math.round(Math.min(30000, took * 1.1)) + 'ms cubic-bezier(0.2, 0.4, 0.6, 1)';
-					fill.style.transform = 'scaleX(0.97)';
+					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text);
 				};
 				window.ggLoaded = function () {
-					if (window.ggStartedAt) { window.ggKeep('gg:start', String(Math.round(performance.now() - window.ggStartedAt))); window.ggStartedAt = 0; }
+					finish();
 					box.classList.add('gone'); clearTimeout(hide); clearTimeout(window.ggBoot);
 					hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker'].forEach(function (n) { part(n).innerHTML = ''; }); }, 400); // (Emptied: its layers give their memory back.)
 				};
@@ -483,7 +519,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-e7717d4-1223.1356.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-c989ba2-1223.1445.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -683,9 +719,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-e7717d4-1223.1356.js"></script>
+		<script src="gg-c989ba2-1223.1445.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-e7717d4-1223.1356.pck":14767964,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-e7717d4-1223.1356.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-c989ba2-1223.1445.pck":14770924,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-c989ba2-1223.1445.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
