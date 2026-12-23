@@ -205,8 +205,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-63c5bff-1222.2305.icon.png" />
-<link rel="apple-touch-icon" href="gg-63c5bff-1222.2305.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-e18281f-1222.2346.icon.png" />
+<link rel="apple-touch-icon" href="gg-e18281f-1222.2346.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -224,6 +224,45 @@ body {
 				if (!v) { return ''; }
 				return Math.max(0, window.innerHeight - (v.height + v.offsetTop)) + ',' + (window.devicePixelRatio || 1);
 			};
+			// (Dec 22) SafeCopy: the save's second copy ('' takes one away), and
+			// 'gg:open', which only a crash leaves behind.
+			window.ggKeep = function (key, text) {
+				try {
+					if (text === '') { localStorage.removeItem(key); } else { localStorage.setItem(key, text); }
+				} catch (e) {
+					try { if (key.indexOf('gg:save:') === 0) { localStorage.removeItem(key); } } catch (e2) {}
+				}
+			};
+			window.ggKept = function (key) {
+				try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+			};
+			window.addEventListener('pagehide', function () { window.ggKeep('gg:open', ''); });
+			document.addEventListener('visibilitychange', function () { if (document.hidden) { window.ggKeep('gg:open', ''); } });
+			// Ask the browser not to clear the game's storage when space runs low
+			// (Chrome decides by itself; Firefox would put up a question).
+			try { if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) { navigator.storage.persist().catch(function () {}); } } catch (e) {}
+			// How much memory the game has taken (MB), for the crash note.
+			(function () {
+				var memory = null;
+				function look(box) {
+					for (var k in (box || {})) {
+						if (box[k] instanceof WebAssembly.Memory) { memory = box[k]; } else if (box[k] && typeof box[k] === 'object') {
+							for (var j in box[k]) { if (box[k][j] instanceof WebAssembly.Memory) { memory = box[k][j]; } }
+						}
+					}
+				}
+				['instantiate', 'instantiateStreaming'].forEach(function (name) {
+					var real = WebAssembly[name];
+					if (!real) { return; }
+					WebAssembly[name] = function (source, imports) {
+						return real.apply(WebAssembly, arguments).then(function (got) {
+							try { look(imports); look((got.instance || got).exports); } catch (e) {}
+							return got;
+						});
+					};
+				});
+				window.ggHeap = function () { return memory ? Math.round(memory.buffer.byteLength / 1048576) : 0; };
+			}());
 		</script>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -234,7 +273,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-63c5bff-1222.2305.png" alt="">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-e18281f-1222.2346.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -434,9 +473,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-63c5bff-1222.2305.js"></script>
+		<script src="gg-e18281f-1222.2346.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-63c5bff-1222.2305.pck":13965184,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-63c5bff-1222.2305.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-e18281f-1222.2346.pck":13983696,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-e18281f-1222.2346.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
