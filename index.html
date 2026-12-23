@@ -188,44 +188,76 @@ body {
 	padding: 10px 6px;
 }
 
-/* (Dec 23, Mark: "can we make our own loading screen there".) The game's own
-   waiting picture: while the page loads, and between places (Game.show_loading).
-   Everything that moves is a CSS transform, so the turkey keeps walking even
-   while the game is busy building a map and can't draw a thing. */
+/* (Dec 23, Mark: "can we make our own loading screen there", then "can we make
+   the turkey walk... make those look really cool".) The game's own waiting
+   picture: while the page loads, and between places (Game.show_loading).
+   EVERYTHING THAT MOVES IS ITS OWN HTML BOX MOVED BY transform OR opacity: the
+   phone's graphics chip runs those while the game is busy building a map. A part
+   inside an <svg> can't: the first turkey's legs stood still for that reason.
+   The scene is measured in vmin (100 = the short side); the art is in ggScene. */
 #gg-load {
-	--sky: #6f86c4; --sky2: #f2c9a0; --far: #6f7fae; --hill: #4f7a4d; --near: #3c6340; --orb: #fff1c4; --tree: #2f5a3a;
-	position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(var(--sky), var(--sky2) 78%);
+	--sky: #5f7fc4; --sky2: #ffd2a0; --orb: #fff1c4;
+	position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(var(--sky), var(--sky2) 82%);
 	font-family: ui-rounded, 'Noto Sans', 'Segoe UI', system-ui, sans-serif; color: #fff8e6; transition: opacity 0.35s; touch-action: none;
 }
 #gg-load.gone { opacity: 0; pointer-events: none; }
 #gg-load.off { display: none; }
-#gg-load.snow { --sky: #33457f; --sky2: #a9bfe6; --far: #8497c9; --hill: #dbe6f7; --near: #f4f8ff; --orb: #fffbe6; --tree: #2c5a52; }
-#gg-load.water { --sky: #4aa3d6; --sky2: #ffe2b0; --far: #6fb7c9; --hill: #2f86b3; --near: #ead9a6; --tree: #4d8a4f; }
-#gg-load.farm { --sky: #79b5e8; --sky2: #ffe0a3; --far: #9bb77a; --hill: #c9a24b; --near: #6f9a45; --tree: #5f8436; }
-#gg-load.nest { --sky: #8a6fb5; --sky2: #ffc59a; --far: #7a72a8; --hill: #5d8a4f; --near: #47733f; --orb: #ffe7a8; }
-#gg-load .orb { position: absolute; right: 14%; top: 10%; width: 15vmin; height: 15vmin; border-radius: 50%; background: var(--orb); box-shadow: 0 0 9vmin var(--orb); }
-#gg-load .band { position: absolute; left: 0; width: 200%; height: 40%; bottom: 0; will-change: transform; animation: gg-slide linear infinite; }
-#gg-load .band svg { width: 100%; height: 100%; display: block; }
-#gg-load .far { height: 64%; animation-duration: 70s; } #gg-load .far path { fill: var(--far); }
-#gg-load .mid { height: 49%; animation-duration: 34s; } #gg-load .mid path { fill: var(--hill); } #gg-load .mid .tree { fill: var(--tree); }
-#gg-load .low { height: 26%; animation-duration: 14s; } #gg-load .low path { fill: var(--near); }
-#gg-load.water .tree { display: none; }
-@keyframes gg-slide { to { transform: translateX(-50%); } }
-#gg-load .bird { position: absolute; left: 50%; bottom: 15%; width: 26vmin; margin-left: -13vmin; will-change: transform; animation: gg-bob 0.42s ease-in-out infinite alternate; }
-@keyframes gg-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-1.1vmin) rotate(2deg); } }
-#gg-load .leg { transform-origin: 50% 0; transform-box: fill-box; animation: gg-step 0.84s ease-in-out infinite; } #gg-load .leg.b { animation-delay: -0.42s; }
-@keyframes gg-step { 0%, 100% { transform: rotate(26deg); } 50% { transform: rotate(-26deg); } }
+#gg-load.snow { --sky: #26356e; --sky2: #b7c6ee; --orb: #fffbe6; }
+#gg-load.water { --sky: #3b97d3; --sky2: #ffe6bd; }
+#gg-load.farm { --sky: #5fa9e6; --sky2: #ffe6ae; }
+#gg-load.nest { --sky: #5b4a94; --sky2: #ffb98a; --orb: #ffe7a8; }
+#gg-load .orb { position: absolute; right: 12%; top: 9%; width: 15vmin; height: 15vmin; border-radius: 50%; background: var(--orb); box-shadow: 0 0 9vmin var(--orb); }
+#gg-load .band { position: absolute; left: 0; bottom: 0; width: 520vmin; display: flex; will-change: transform; animation: gg-slide linear infinite; }
+#gg-load .band svg { width: 260vmin; height: 100%; flex: none; display: block; overflow: visible; }
+#gg-load .far { height: 52vmin; animation-duration: 95s; }
+#gg-load .mid { height: 42vmin; animation-duration: 38s; }
+#gg-load .low { height: 22vmin; animation-duration: 14s; }
+@keyframes gg-slide { to { transform: translateX(-260vmin); } }
+#gg-load .walker { position: absolute; left: 50%; bottom: 7.5vmin; width: 36vmin; height: 33vmin; margin-left: -14vmin; }
+#gg-load .walker > * , #gg-load .poult > * { position: absolute; inset: 0; will-change: transform; }
+#gg-load .walker svg, #gg-load .poult svg, #gg-load .acorn svg, #gg-load .peek svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#gg-load .bob { animation: gg-bob 0.36s ease-in-out infinite alternate; }
+#gg-load .tail { transform-origin: 34% 56%; animation: gg-tail 0.72s ease-in-out infinite alternate; }
+#gg-load .head { animation: gg-head 0.72s ease-in-out infinite; }
+#gg-load .leg { transform-origin: 48% 70%; animation: gg-step 0.72s ease-in-out infinite; }
+#gg-load .leg.b { animation-delay: -0.36s; }
+@keyframes gg-bob { from { transform: translateY(0.3vmin) rotate(-1.5deg); } to { transform: translateY(-1vmin) rotate(1.5deg); } }
+@keyframes gg-tail { from { transform: rotate(-5deg) scale(0.97); } to { transform: rotate(6deg) scale(1.03); } }
+@keyframes gg-head { 0%, 100% { transform: translate(-0.6vmin, 0); } 35% { transform: translate(1.8vmin, 0.5vmin) rotate(4deg); } }
+@keyframes gg-step { 0%, 100% { transform: rotate(30deg); } 25% { transform: rotate(0) translateY(-1.6vmin); } 50% { transform: rotate(-30deg); } 75% { transform: rotate(0); } }
+#gg-load .poult { position: absolute; bottom: 7vmin; width: 10vmin; height: 10vmin; }
+#gg-load .poult .hop { animation: gg-hop 0.34s ease-in-out infinite alternate; }
+#gg-load .poult .foot { transform-origin: 50% 72%; animation: gg-step 0.4s linear infinite; }
+#gg-load .poult .foot.b { animation-delay: -0.2s; }
+@keyframes gg-hop { from { transform: translateY(0) rotate(-5deg); } to { transform: translateY(-1.3vmin) rotate(6deg); } }
+#gg-load .acorn { position: absolute; left: 50%; bottom: 7.2vmin; width: 7vmin; height: 7vmin; margin-left: 32vmin; will-change: transform; animation: gg-chase 5s ease-in-out infinite; }
+#gg-load .acorn div { width: 100%; height: 100%; will-change: transform; animation: gg-roll 0.9s linear infinite; }
+@keyframes gg-chase { 0%, 100% { transform: translate(0, 0); } 22% { transform: translate(7vmin, -5vmin); } 34% { transform: translate(11vmin, 0); } 70% { transform: translate(-7vmin, 0); } }
+@keyframes gg-roll { to { transform: rotate(360deg); } }
+/* Somebody's looking for a turkey, and always a moment too late. */
+#gg-load .peek { position: absolute; left: 50%; bottom: 14vmin; width: 22vmin; height: 24vmin; margin-left: -74vmin; overflow: hidden; }
+#gg-load .peek div { width: 100%; height: 100%; will-change: transform; transform: translateY(102%); animation: gg-peek 9s ease-in-out 1.5s infinite; }
+@keyframes gg-peek { 0%, 8%, 62%, 100% { transform: translateY(102%); } 14%, 22% { transform: translateY(42%); } 28% { transform: translate(3%, 6%); } 36% { transform: translate(-6%, 6%) rotate(-5deg); } 48% { transform: translate(6%, 6%) rotate(5deg); } 54% { transform: translateY(102%); } }
+#gg-load .birds { position: absolute; left: -16vmin; top: 42%; width: 15vmin; height: 8vmin; will-change: transform; animation: gg-fly 21s linear infinite; }
+@keyframes gg-fly { to { transform: translate(calc(100vw + 34vmin), -9vmin); } }
 #gg-load .flakes { display: none; position: absolute; inset: -100% 0 0 0; will-change: transform; animation: gg-fall 9s linear infinite;
-	background-image: radial-gradient(#fff 1.6px, transparent 2px), radial-gradient(#fff 1.1px, transparent 1.6px); background-size: 90px 90px, 60px 60px; background-position: 0 0, 30px 20px; opacity: 0.85; }
+	background-image: radial-gradient(#fff 2.2px, transparent 2.8px), radial-gradient(#fff 1.3px, transparent 1.8px); background-size: 90px 90px, 60px 60px; background-position: 0 0, 30px 20px; opacity: 0.85; }
+#gg-load.water .peek { display: none; }
 #gg-load.flurry .flakes { display: block; }
+#gg-load.flurry .birds { display: none; }
 @keyframes gg-fall { to { transform: translateY(540px); } }
-#gg-load .words { position: absolute; left: 0; right: 0; top: 9%; padding: 0 6%; text-align: center; text-shadow: 0 2px 0 rgba(40, 20, 10, 0.55); }
-#gg-load .where { font-size: clamp(22px, 7vmin, 52px); font-weight: 800; margin: 0; letter-spacing: 0.02em; }
-#gg-load .tip { font-size: clamp(14px, 3.6vmin, 24px); font-weight: 600; margin: 10px auto 0; max-width: 34em; }
-#gg-load .track { position: absolute; left: 25%; right: 25%; bottom: 5%; height: 12px; border-radius: 99px; background: rgba(40, 20, 10, 0.45); overflow: hidden; }
+#gg-load .words { position: absolute; left: 0; right: 0; top: 7%; padding: 0 5%; text-align: center; text-shadow: 0 0.4vmin 0 rgba(58, 29, 16, 0.6), 0 0 2vmin rgba(58, 29, 16, 0.35); }
+#gg-load p { margin: 0; }
+#gg-load .hello { display: inline-block; padding: 0.7vmin 2.6vmin; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: #ffcf4a; color: #3a1d10; font-size: clamp(12px, 3.1vmin, 22px); font-weight: 800; letter-spacing: 0.06em; text-shadow: none; text-transform: uppercase; }
+#gg-load .where { font-size: clamp(26px, 9.5vmin, 72px); line-height: 1.1; font-weight: 900; margin-top: 1.2vmin; letter-spacing: 0.01em; }
+#gg-load .tips { position: relative; height: 12vmin; margin-top: 1.6vmin; }
+#gg-load .tip { position: absolute; left: 0; right: 0; font-size: clamp(14px, 4vmin, 28px); font-weight: 700; opacity: 0; will-change: opacity; animation: gg-tip 13.5s linear infinite; }
+#gg-load .tip:nth-child(2) { animation-delay: 4.5s; } #gg-load .tip:nth-child(3) { animation-delay: 9s; }
+@keyframes gg-tip { 0% { opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
+#gg-load .track { position: absolute; left: 25%; right: 25%; bottom: 2.4vmin; height: 1.8vmin; min-height: 8px; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: rgba(58, 29, 16, 0.55); overflow: hidden; }
 #gg-load .fill { height: 100%; border-radius: 99px; background: #ffc53a; transform-origin: 0 50%; transform: scaleX(0.02); transition: transform 0.3s; }
 #gg-load.between .track { display: none; }
-@media (prefers-reduced-motion: reduce) { #gg-load .band, #gg-load .flakes { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #gg-load .flakes, #gg-load .acorn, #gg-load .peek div { animation: none; } }
 /* Gobble Getaway: a short "turn sideways" hint for phones held upright. */
 #turn-hint {
 	position: fixed;
@@ -243,8 +275,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-5447cff-1223.1253.icon.png" />
-<link rel="apple-touch-icon" href="gg-5447cff-1223.1253.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-2b291b6-1223.1300.icon.png" />
+<link rel="apple-touch-icon" href="gg-2b291b6-1223.1300.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -304,37 +336,111 @@ body {
 		</script>
 		<div id="gg-load" class="nest" role="status" aria-live="polite">
 			<div class="orb"></div>
-			<div class="band far"><svg viewBox="0 0 2000 320" preserveAspectRatio="none"><path d="M0 330 V90 Q100 20 200 80 T400 70 T600 90 T800 60 T1000 90 Q1100 20 1200 80 T1400 70 T1600 90 T1800 60 T2000 90 V330 Z"/></svg></div>
-			<div class="band mid"><svg viewBox="0 -40 2000 294" preserveAspectRatio="none"><path class="tree" d="M120 -6 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M330 0 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M505 8 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M870 -8 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M1120 -6 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M1330 0 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M1505 8 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path class="tree" d="M1870 -8 l-22 46 h12 l-18 36 h56 l-18 -36 h12 Z"/><path d="M0 260 V90 Q100 20 200 80 T400 70 T600 90 T800 60 T1000 90 Q1100 20 1200 80 T1400 70 T1600 90 T1800 60 T2000 90 V260 Z"/></svg></div>
-			<div class="band low"><svg viewBox="0 0 2000 200" preserveAspectRatio="none"><path d="M0 200 V60 Q250 20 500 60 T1000 60 Q1250 20 1500 60 T2000 60 V200 Z"/></svg></div>
-			<svg class="bird" viewBox="0 0 220 200" aria-hidden="true" stroke="#2a160c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-				<g class="leg"><path d="M112 140 V178 M112 178 l-14 8 M112 178 l16 8" fill="none" stroke="#f08a1f" stroke-width="8"/></g>
-				<g class="leg b"><path d="M88 140 V178 M88 178 l-14 8 M88 178 l16 8" fill="none" stroke="#f08a1f" stroke-width="8"/></g>
-				<path d="M70 100 Q10 60 18 22 Q46 30 52 52 Q44 16 70 8 Q88 34 84 60 Z" fill="#8a4a24"/><path d="M30 34 L62 78 M66 20 L74 70" fill="none" stroke="#f3d9a6" stroke-width="6"/>
-				<ellipse cx="102" cy="106" rx="56" ry="44" fill="#9a5a2c"/><path d="M76 100 Q104 82 126 108 Q100 136 76 100 Z" fill="#6f3d1c"/>
-				<path d="M140 88 Q150 60 158 48" fill="none" stroke="#6f97e8" stroke-width="20"/><circle cx="162" cy="44" r="23" fill="#7ea3f0"/>
-				<path d="M184 42 L206 50 L184 58 Z" fill="#f6b02c"/><path d="M180 60 Q190 74 182 86 Q170 78 172 62 Z" fill="#d9302c"/>
-				<circle cx="170" cy="38" r="9" fill="#fff"/><circle cx="173" cy="39" r="4" fill="#1d120b" stroke="none"/>
-			</svg>
+			<div class="birds"><svg viewBox="0 0 150 80" fill="none" stroke="#3a1d10" stroke-width="5" stroke-linecap="round"><path d="M10 40 Q24 22 36 40 Q48 22 62 40 M74 20 Q85 6 95 20 Q105 6 116 20 M96 62 Q107 48 117 62 Q127 48 138 62"/></svg></div>
+			<div class="band far"></div>
+			<div class="band mid"></div>
+			<div class="peek"><div></div></div>
+			<div class="band low"></div>
+			<div class="acorn"><div></div></div>
+			<div class="walker"></div>
 			<div class="flakes"></div>
-			<div class="words"><p class="where">Gobble County</p><p class="tip"></p></div>
+			<div class="words"><p class="hello">Good to see you</p><p class="where">Gobble County</p><div class="tips"><p class="tip"></p><p class="tip"></p><p class="tip"></p></div></div>
 			<div class="track"><div class="fill"></div></div>
 		</div>
 		<script>
 			(function () {
-				var box = document.getElementById('gg-load'), where = box.querySelector('.where'), tip = box.querySelector('.tip'), fill = box.querySelector('.fill'), hide = 0;
-				var month = new Date().getMonth();
-				if (month === 11) { box.className = 'snow flurry'; }
-				var first = ['The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.'];
-				tip.textContent = first[Math.floor(Math.random() * first.length)];
+				var box = document.getElementById('gg-load'), where = box.querySelector('.where'), hello = box.querySelector('.hello'), tips = box.querySelectorAll('.tip'), fill = box.querySelector('.fill'), hide = 0;
+				function part(name) { return box.querySelector(name); }
+				function tell(lines) { for (var i = 0; i < 3; i++) { tips[i].textContent = lines[i % lines.length]; tips[i].style.animation = 'none'; } void box.offsetWidth; for (i = 0; i < 3; i++) { tips[i].style.animation = ''; } }
+				// --- The art. O: the outline, the same as the menu icons' (tools/make_menu_icons.py).
+				var O = ' stroke="#3a1d10" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+				function P(d, f) { return '<path d="' + d + '" fill="' + (f || 'none') + '"' + O + '/>'; }
+				function E(x, y, a, b, f, t) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" fill="' + f + '"' + O + (t ? ' transform="' + t + '"' : '') + '/>'; }
+				function L(d, c, w) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (w || 5) + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+				function at(x, y, k, art) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + art + '</g>'; }
+				// Things to walk past, standing on 0, 0.
+				var A = {
+					tree: P('M-9 0 L-6 -40 H6 L9 0 Z', '#8a5428') + P('M0 -128 C34 -128 44 -100 36 -84 C54 -70 44 -34 16 -36 C6 -28 -10 -28 -18 -36 C-46 -36 -52 -70 -34 -84 C-44 -104 -30 -128 0 -128 Z', '#e8893a') + L('M-14 -98 Q-6 -108 6 -106', '#ffc46b', 6),
+					oak: P('M-9 0 L-6 -40 H6 L9 0 Z', '#8a5428') + P('M0 -128 C34 -128 44 -100 36 -84 C54 -70 44 -34 16 -36 C6 -28 -10 -28 -18 -36 C-46 -36 -52 -70 -34 -84 C-44 -104 -30 -128 0 -128 Z', '#5fa04c') + L('M-14 -98 Q-6 -108 6 -106', '#a6d67c', 6),
+					pine: P('M-7 0 V-24 H7 V0 Z', '#8a5428') + P('M0 -140 L26 -98 H14 L36 -62 H20 L46 -20 H-46 L-20 -62 H-36 L-14 -98 H-26 Z', '#3f8a63') + P('M0 -140 L18 -110 Q8 -104 0 -112 Q-8 -104 -18 -110 Z', '#fff') + L('M-26 -66 Q-10 -74 4 -66 M-30 -26 Q0 -38 30 -26', '#fff', 8),
+					cabin: P('M-62 0 V-58 H62 V0 Z', '#a5662f') + L('M-58 -20 H58 M-58 -40 H58', '#7a4520', 4) + P('M36 -84 V-118 H54 V-70 Z', '#b9b4b0') + P('M-78 -54 L0 -112 L78 -54 Z', '#fff') + P('M-14 0 V-42 H14 V0 Z', '#c0392b') + P('M-50 -22 V-44 H-28 V-22 Z M28 -22 V-44 H50 V-22 Z', '#ffd35a') + L('M-66 -52 Q-50 -42 -34 -52 T0 -52 T34 -52 T66 -52', '#3a1d10', 3) + '<g stroke="#3a1d10" stroke-width="2"><circle cx="-50" cy="-45" r="5" fill="#e2503c"/><circle cx="-17" cy="-57" r="5" fill="#7cc25a"/><circle cx="17" cy="-45" r="5" fill="#ffcf4a"/><circle cx="50" cy="-57" r="5" fill="#3f86c9"/></g>',
+					snowman: E(0, -24, 30, 26, '#fff') + E(0, -64, 22, 20, '#fff') + E(0, -96, 16, 15, '#fff') + P('M-18 -82 Q0 -72 18 -82 L20 -74 Q0 -62 -20 -74 Z M10 -74 L18 -50 L28 -54 L20 -76 Z', '#e2503c') + P('M-22 -108 H22 M-14 -108 V-130 H14 V-108 Z', '#46507a') + P('M0 -96 L18 -92 L0 -89 Z', '#f58a2a') + '<circle cx="-5" cy="-101" r="2.6"/><circle cx="7" cy="-101" r="2.6"/>' + L('M-20 -66 L-46 -84 M20 -66 L46 -86', '#7a4520', 6),
+					barn: P('M-72 0 V-62 L-46 -104 L0 -124 L46 -104 L72 -62 V0 Z', '#d0402f') + P('M-82 -58 L-52 -108 L0 -134 L52 -108 L82 -58 L70 -54 L44 -98 L0 -118 L-44 -98 L-70 -54 Z', '#fff') + P('M-28 0 V-50 H28 V0 Z M-28 -50 L28 0 M28 -50 L-28 0', '#e8efe6') + P('M-13 -70 V-92 H13 V-70 Z', '#5a3018'),
+					fence: P('M-90 -12 H90 V-22 H-90 Z M-90 -36 H90 V-46 H-90 Z', '#fff') + P('M-76 0 V-56 L-68 -64 L-60 -56 V0 Z M-26 0 V-56 L-18 -64 L-10 -56 V0 Z M24 0 V-56 L32 -64 L40 -56 V0 Z M70 0 V-56 L78 -64 L86 -56 V0 Z', '#fff'),
+					hay: E(0, -28, 34, 29, '#f0c04a') + E(0, -28, 22, 18, '#ffe08a') + E(0, -28, 9, 7, '#f0c04a'),
+					cow: P('M-44 0 V-26 H-32 V0 Z M22 0 V-26 H34 V0 Z', '#8f4a1c') + P('M-56 -26 Q-60 -72 -30 -74 H34 Q50 -72 46 -26 Q36 -14 28 -26 Q20 -14 10 -26 Q0 -14 -8 -26 Q-18 -14 -26 -26 Q-36 -14 -44 -26 Q-50 -18 -56 -26 Z', '#c96f2c') + P('M34 -88 Q22 -112 6 -108 Q14 -92 34 -78 Z M66 -88 Q78 -112 94 -108 Q86 -92 66 -78 Z', '#fff0cf') + P('M30 -84 Q50 -98 70 -84 Q74 -52 62 -42 H38 Q26 -52 30 -84 Z', '#c96f2c') + E(50, -46, 15, 10, '#f3b79a') + P('M28 -84 Q50 -108 72 -84 Q68 -62 60 -72 Q56 -56 50 -70 Q44 -56 40 -72 Q32 -62 28 -84 Z', '#e08a3c'),
+					corn: L('M0 0 V-90', '#4f8a3c', 9) + P('M0 -20 C-30 -30 -34 -60 -38 -70 C-14 -66 -4 -50 0 -34 C4 -52 16 -70 38 -76 C36 -50 26 -30 0 -20 Z', '#6fb04c') + E(0, -80, 10, 24, '#ffd35a'),
+					flower: L('M0 0 V-52', '#4f8a3c', 7) + [0, 60, 120, 180, 240, 300].map(function (a) { return E(0, -16, 8, 13, '#ffcf4a', 'translate(0 -66) rotate(' + a + ')'); }).join('') + E(0, -66, 11, 11, '#8a4a24'),
+					pumpkin: E(-16, -20, 18, 20, '#f58a2a') + E(16, -20, 18, 20, '#f58a2a') + E(0, -20, 15, 22, '#ffa347') + L('M0 -42 Q0 -54 10 -56', '#4f8a3c', 8),
+					boat: P('M-4 -26 V-128 C40 -100 50 -60 48 -32 H-4 Z', '#fff') + P('M-12 -110 C-40 -90 -50 -60 -50 -32 H-12 Z', '#f58a2a') + P('M-66 -26 H66 Q58 8 34 8 H-38 Q-58 6 -66 -26 Z', '#e2503c') + L('M-56 -12 H54', '#fff', 5),
+					light: P('M-24 0 L-16 -120 H16 L24 0 Z', '#fff') + P('M-22 -30 L-19.5 -62 H19.5 L22 -30 Z M-17.8 -92 L-16 -120 H16 L17.8 -92 Z', '#e2503c') + P('M-13 -120 V-146 H13 V-120 Z', '#ffe27a') + P('M-20 -146 L0 -168 L20 -146 Z', '#46507a') + E(0, 4, 54, 14, '#9a9488'),
+					shade: L('M0 0 L-10 -104', '#3a1d10', 9) + P('M-74 -78 Q-60 -132 -12 -132 Q40 -134 60 -90 Q42 -100 28 -90 Q12 -104 -6 -92 Q-22 -100 -38 -86 Q-56 -94 -74 -78 Z', '#ffcf4a') + P('M-38 -86 Q-34 -122 -12 -132 Q-2 -118 -6 -92 Q-22 -100 -38 -86 Z M28 -90 Q18 -124 -12 -132 Q40 -134 60 -90 Q42 -100 28 -90 Z', '#e2503c'),
+					castle: P('M-46 0 V-42 H-34 V-50 H-24 V-42 H-14 V-30 H14 V-42 H24 V-50 H34 V-42 H46 V0 Z', '#f0cf86') + P('M-9 0 V-14 Q0 -24 9 -14 V0 Z', '#b98d4a') + L('M0 -30 V-62', '#3a1d10', 4) + P('M0 -62 L24 -54 L0 -46 Z', '#3f86c9'),
+					crab: L('M-22 -8 L-34 0 M22 -8 L34 0 M-18 -4 L-24 4 M18 -4 L24 4', '#3a1d10', 5) + E(0, -14, 24, 14, '#e2503c') + E(-30, -28, 9, 8, '#e2503c') + E(30, -28, 9, 8, '#e2503c') + '<circle cx="-7" cy="-18" r="3"/><circle cx="7" cy="-18" r="3"/>',
+					grass: L('M-14 0 Q-18 -16 -24 -22 M0 0 V-28 M14 0 Q16 -16 24 -22', '#4f8a3c', 7),
+					rock: P('M-30 0 Q-34 -24 -10 -28 Q16 -34 28 -12 Q34 0 30 0 Z', '#b9b4b0'),
+					sign: P('M-6 0 V-80 H6 V0 Z', '#a5662f') + P('M-44 -90 H34 L52 -72 L34 -54 H-44 Z', '#e0a868') + '<text x="-3" y="-64" text-anchor="middle" font-size="22" font-weight="900" fill="#3a1d10" font-family="sans-serif">ROOST</text>',
+					cottage: P('M-54 0 V-52 H54 V0 Z', '#fff0cf') + P('M26 -80 V-112 H44 V-66 Z', '#c9ced8') + P('M-72 -48 L0 -108 L72 -48 Z', '#e2503c') + P('M-14 0 V-38 Q0 -50 14 -38 V0 Z', '#9a5a30') + P('M-44 -16 V-36 H-24 V-16 Z M24 -16 V-36 H44 V-16 Z', '#ffd35a'),
+					post: P('M-5 0 V-46 H5 V0 Z', '#a5662f') + P('M-24 -44 V-62 Q-24 -74 -12 -74 H14 Q26 -74 26 -62 V-44 Z', '#3f86c9') + P('M26 -60 H38 V-72 H30 V-60 Z', '#e2503c')
+				};
+				var LOOKS = { // far, hill, ground; what stands on the hill, and along the path.
+					wood: ['#8f8fc0', '#7fae5c', '#c99a5c', ['tree', 'oak', 'cabin0', 'tree', 'oak', 'pumpkin', 'tree', 'barn', 'oak'], ['grass', 'sign', 'pumpkin', 'grass', 'rock', 'fence', 'grass', 'flower']],
+					snow: ['#8b9ed8', '#dfe9fa', '#f8fbff', ['pine', 'pine', 'cabin', 'pine', 'snowman', 'pine', 'pine', 'cabin', 'pine'], ['rock', 'sign', 'snowman', 'rock', 'fence', 'rock', 'snowman', 'rock']],
+					water: ['#8fcfe0', '#3f9fd0', '#f2d795', ['boat', 'light', 'boat', '', 'boat', 'light', '', 'boat', ''], ['castle', 'rock', 'shade', 'crab', 'rock', 'castle', 'shade', 'crab']],
+					farm: ['#a9cc86', '#8cbf55', '#cf9f5e', ['barn', 'hay', 'cow', 'oak', 'corn', 'corn', 'cottage', 'cow', 'hay'], ['fence', 'flower', 'pumpkin', 'corn', 'fence', 'hay', 'flower', 'grass']],
+					nest: ['#8d7fc0', '#74a85c', '#c99a5c', ['cottage', 'oak', 'tree', 'cottage', 'pumpkin', 'oak', 'cottage', 'tree', 'hay'], ['post', 'flower', 'fence', 'pumpkin', 'grass', 'sign', 'flower', 'fence']]
+				};
+				function hills(h, y, bump, fillc, extra) { // One 2600-wide piece whose ends meet, twice.
+					var d = 'M0 ' + h + ' V' + y, n = 4, w = 2600 / n;
+					for (var i = 0; i < n; i++) { d += ' Q' + (w * (i + 0.25)) + ' ' + (y - bump * 1.4) + ' ' + (w * (i + 0.5)) + ' ' + y + ' T' + (w * (i + 1)) + ' ' + y; }
+					var one = '<svg viewBox="0 0 2600 ' + h + '" aria-hidden="true">' + extra[0] + '<path d="' + d + ' V' + h + ' Z" fill="' + fillc + '"/>' + extra[1] + '</svg>';
+					return one + one;
+				}
+				function row(things, y, k, wave) {
+					var out = '', w = 2600 / things.length;
+					things.forEach(function (t, i) {
+						t = t === 'cabin0' ? 'cottage' : t;
+						if (t) { var x = w * (i + 0.5); out += at(x, y - (wave ? Math.sin(x / 2600 * 8 * Math.PI) * wave : 0), k * (1 + ((i * 7) % 5 - 2) * 0.05), A[t]); }
+					});
+					return out;
+				}
+				function legs(x, y, len, w) { return '<svg viewBox="0 0 240 220">' + L('M' + x + ' ' + y + ' v' + len + ' l-13 7 m13 -7 l17 7', '#3a1d10', w + 7) + L('M' + x + ' ' + y + ' v' + len + ' l-13 7 m13 -7 l17 7', '#f58a2a', w) + '</svg>'; }
+				function draw(look, xmas) {
+					var k = LOOKS[look] || LOOKS.wood, sea = look === 'water';
+					part('.far').innerHTML = hills(520, 150, 70, k[0], ['', '']);
+					part('.mid').innerHTML = hills(420, 205, sea ? 0 : 34, k[1], [sea ? row(k[3], 214, 1.05) : '', sea ? L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (60 + i * 200) + ' ' + (236 + (i % 3) * 22) + ' q15 -10 30 0 t30 0'; }).join(' '), '#bfe8f7', 5) : row(k[3], 212, 1.05, 24)]);
+					part('.low').innerHTML = hills(220, 64, 8, k[2], [row(k[4], 74, 0.86), L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (70 + i * 200) + ' ' + (128 + (i % 3) * 26) + ' h' + (22 + (i % 4) * 12); }).join(' '), look === 'snow' ? '#d3e0f5' : 'rgba(58,29,16,0.22)', 7)]);
+					var fan = [[-112, '#e2503c'], [-20, '#e2503c'], [-92, '#f58a2a'], [-42, '#f58a2a'], [-67, '#ffcf4a']].map(function (f) { return E(0, 0, 44, 15, f[1], 'translate(82 118) rotate(' + (f[0] - 32) + ') translate(52 0)'); }).join('');
+					var hat = xmas ? P('M146 40 Q150 4 190 8 Q214 14 216 40 Q204 28 196 30 L200 46 Z', '#e2503c') + E(217, 44, 8, 8, '#fff') + P('M140 48 Q172 26 204 42 L206 54 Q172 40 144 60 Z', '#fff')
+						: look === 'farm' || sea ? P('M154 36 Q156 10 178 12 Q198 14 198 38 Z', '#ffd98a') + P('M128 42 Q174 26 220 44 Q174 54 128 42 Z', '#ffe3a3') + L('M156 32 Q176 26 197 34', '#e2503c', 7) : '';
+					part('.walker').innerHTML = '<div class="leg">' + legs(104, 154, 44, 9) + '</div>'
+						+ '<div class="bob"><div class="tail" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + fan + '</svg></div>'
+						+ '<div class="head" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + P('M128 128 Q150 104 152 66 L192 72 Q190 124 160 150 Z', '#6f9ae8') + E(176, 62, 27, 25, '#86adf5') + P('M196 56 L228 66 L196 76 Z', '#ffb52e') + P('M192 74 Q206 94 194 108 Q180 98 184 76 Z', '#e2503c') + E(184, 54, 11, 12, '#fff') + '<circle cx="188" cy="55" r="5.5" fill="#1d120b"/><circle cx="190" cy="52.500" r="1.8" fill="#fff"/>' + E(168, 76, 6, 3.5, '#f7a9b8').replace(/ stroke="#3a1d10" stroke-width="5"/, '') + hat + '</svg></div>'
+						+ '<svg style="position:absolute;inset:0" viewBox="0 0 240 220">' + E(112, 122, 56, 45, '#a5622f') + L('M126 156 Q152 150 160 124', '#c98a4a', 7) + P('M72 112 Q104 90 134 116 Q124 148 92 146 Q100 138 84 136 Q90 128 74 126 Q80 118 72 112 Z', '#7a4520') + (look === 'snow' ? P('M134 108 Q156 122 184 112 L182 126 Q156 136 130 122 Z M136 120 L118 152 L134 158 L148 126 Z', '#4fae5f') : '') + '</svg></div>'
+						+ '<div class="leg b">' + legs(124, 156, 44, 9) + '</div>';
+					box.querySelectorAll('.poult').forEach(function (n) { n.remove(); });
+					['#ffd97a', '#e8b27a', '#fff0cf'].forEach(function (c, i) {
+						var n = document.createElement('div'); n.className = 'poult'; n.style.left = 'calc(50% - ' + (29 + i * 11.5) + 'vmin)';
+						n.innerHTML = '<div class="foot"><svg viewBox="0 0 100 100">' + L('M46 68 v20 h9', '#c96a14', 6) + '</svg></div><div class="foot b"><svg viewBox="0 0 100 100">' + L('M54 68 v20 h9', '#c96a14', 6) + '</svg></div><div class="hop" style="animation-delay:-' + (i * 0.13) + 's"><svg viewBox="0 0 100 100">' + P('M24 54 L6 40 L12 62 Z', c) + E(46, 56, 28, 23, c) + E(64, 34, 19, 18, c) + P('M80 32 L96 38 L80 44 Z', '#ffb52e') + '<circle cx="68" cy="32" r="4" fill="#1d120b"/>' + P('M34 54 Q46 48 54 58 Q44 68 34 54 Z', '#fff8e0') + (xmas && i === 1 ? P('M50 22 Q56 2 74 4 L78 22 Q64 14 50 22 Z', '#e2503c') + E(76, 4, 5, 5, '#fff') : '') + '</svg></div>';
+						box.insertBefore(n, part('.walker'));
+					});
+				}
+				part('.acorn div').innerHTML = '<svg viewBox="0 0 100 100">' + P('M50 94 C28 84 22 64 24 46 H76 C78 64 72 84 50 94 Z', '#e0a868') + P('M16 46 C16 20 84 20 84 46 C84 54 16 54 16 46 Z', '#9a5a30') + L('M50 24 V10', '#3a1d10', 8) + L('M36 58 Q36 68 42 76', '#fff0cf', 6) + '</svg>';
+				part('.peek div').innerHTML = '<svg viewBox="0 0 220 240">' + P('M36 240 Q40 168 110 164 Q180 168 184 240 Z', '#d0402f') + L('M78 172 V236 M142 172 V236 M44 204 H176', '#7d1f17', 7) + E(110, 116, 52, 50, '#f3c096') + P('M60 126 Q62 176 110 178 Q158 176 160 126 Q138 146 110 134 Q82 146 60 126 Z', '#8a4a24') + E(92, 108, 11, 13, '#fff') + E(130, 108, 11, 13, '#fff') + '<circle cx="96" cy="109" r="5" fill="#1d120b"/><circle cx="134" cy="109" r="5" fill="#1d120b"/>' + E(112, 128, 13, 10, '#e89a78') + P('M54 92 Q52 38 110 36 Q168 38 166 92 Q110 74 54 92 Z', '#f58a2a') + P('M48 96 Q110 70 200 98 Q180 110 160 98 Q110 82 56 104 Z', '#c9641a') + '<text x="186" y="60" font-size="64" font-weight="900" fill="#ffcf4a" stroke="#3a1d10" stroke-width="7" paint-order="stroke" font-family="sans-serif">?</text></svg>';
+				var month = new Date().getMonth(), xmas = month === 11;
+				if (xmas) { box.className = 'snow flurry'; }
+				draw(xmas ? 'snow' : 'nest', xmas);
+				var first = ['The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
+				tell(first.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
 				window.ggBar = function (share) { fill.style.transform = 'scaleX(' + Math.max(0.02, Math.min(1, share)) + ')'; };
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
-				window.ggLoading = function (text, look, line) {
-					clearTimeout(hide); where.textContent = text; tip.textContent = line; box.className = 'between ' + look;
+				window.ggLoading = function (text, look, lines, hi) {
+					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
+					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines));
 				};
 				window.ggLoaded = function () {
 					box.classList.add('gone'); clearTimeout(hide); clearTimeout(window.ggBoot);
-					hide = setTimeout(function () { box.classList.add('off'); }, 400);
+					hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker'].forEach(function (n) { part(n).innerHTML = ''; }); }, 400); // (Emptied: its layers give their memory back.)
 				};
 				// (Dec 23, Mark: "when I switch back and forth between you and the game it's
 				// like it has to completely reload".) A phone that's short of memory throws
@@ -366,7 +472,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-5447cff-1223.1253.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-2b291b6-1223.1300.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -566,9 +672,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-5447cff-1223.1253.js"></script>
+		<script src="gg-2b291b6-1223.1300.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-5447cff-1223.1253.pck":14521764,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-5447cff-1223.1253.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-2b291b6-1223.1300.pck":14522996,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-2b291b6-1223.1300.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
