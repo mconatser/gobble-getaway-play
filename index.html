@@ -255,7 +255,7 @@ body {
 #gg-load .tip:nth-child(2) { animation-delay: 4.5s; } #gg-load .tip:nth-child(3) { animation-delay: 9s; }
 @keyframes gg-tip { 0% { opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
 #gg-load .track { position: absolute; left: 25%; right: 25%; bottom: 2.4vmin; height: 1.8vmin; min-height: 8px; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: rgba(58, 29, 16, 0.55); overflow: hidden; }
-#gg-load .fill { height: 100%; border-radius: 99px; background: #ffc53a; transform-origin: 0 50%; transform: scaleX(0.02); transition: transform 0.3s; }
+#gg-load .fill { height: 100%; border-radius: 99px; background: #ffc53a; transform-origin: 0 50%; transform: scaleX(0.02); transition: transform 0.3s; will-change: transform; }
 #gg-load.between .track { display: none; }
 @media (prefers-reduced-motion: reduce) { #gg-load .flakes, #gg-load .acorn, #gg-load .peek div { animation: none; } }
 /* Gobble Getaway: a short "turn sideways" hint for phones held upright. */
@@ -275,8 +275,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-2b291b6-1223.1300.icon.png" />
-<link rel="apple-touch-icon" href="gg-2b291b6-1223.1300.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-e6074eb-1223.1336.icon.png" />
+<link rel="apple-touch-icon" href="gg-e6074eb-1223.1336.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -438,7 +438,18 @@ body {
 					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
 					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines));
 				};
+				// (Dec 23, Mark: "the turkey and the loading bar freeze near the end".) Starting
+				// the engine is one long job the page can't draw during, so the bar gets
+				// its orders first: glide to nearly full in about the time it took last
+				// time, on the graphics chip (transform only).
+				window.ggStarting = function () {
+					var took = Number(window.ggKept('gg:start')) || 9000;
+					window.ggStartedAt = performance.now();
+					fill.style.transition = 'transform ' + Math.round(Math.min(30000, took * 1.1)) + 'ms cubic-bezier(0.2, 0.4, 0.6, 1)';
+					fill.style.transform = 'scaleX(0.97)';
+				};
 				window.ggLoaded = function () {
+					if (window.ggStartedAt) { window.ggKeep('gg:start', String(Math.round(performance.now() - window.ggStartedAt))); window.ggStartedAt = 0; }
 					box.classList.add('gone'); clearTimeout(hide); clearTimeout(window.ggBoot);
 					hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker'].forEach(function (n) { part(n).innerHTML = ''; }); }, 400); // (Emptied: its layers give their memory back.)
 				};
@@ -472,7 +483,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-2b291b6-1223.1300.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-e6074eb-1223.1336.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -672,9 +683,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-2b291b6-1223.1300.js"></script>
+		<script src="gg-e6074eb-1223.1336.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-2b291b6-1223.1300.pck":14522996,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-2b291b6-1223.1300.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-e6074eb-1223.1336.pck":14756220,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-e6074eb-1223.1336.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -863,10 +874,19 @@ window.ggSharePhoto = function (b64, name, text) {
 		}
 	} else {
 		setStatusMode('progress');
+		const start = engine.start;
+		engine.start = function () { // (Two frames for the bar to set off before the page is busy; a hidden page draws none, so not forever.)
+			const me = this, given = arguments;
+			window.ggStarting();
+			return new Promise(function (go) {
+				requestAnimationFrame(function () { requestAnimationFrame(go); });
+				setTimeout(go, 150);
+			}).then(function () { return start.apply(me, given); });
+		};
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					window.ggBar(current / total * 0.9);
+					window.ggBar(current / total * 0.5);
 					statusProgress.value = current;
 					statusProgress.max = total;
 				} else {
@@ -875,7 +895,6 @@ window.ggSharePhoto = function (b64, name, text) {
 				}
 			},
 		}).then(() => {
-			window.ggBar(1);
 			window.ggBoot = setTimeout(window.ggLoaded, 40000); // (The title takes the picture away itself: Game.hide_loading.)
 			setStatusMode('hidden');
 		}, displayFailureNotice);
