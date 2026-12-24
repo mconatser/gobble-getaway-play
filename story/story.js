@@ -9,7 +9,7 @@
 	const tag = new URL(document.currentScript.src).search;
 	const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 	let book, sets = {}, set, page = 0, parts = [], stars = [], rings = [], scale = 1, left = 0, top0 = 0, wide = 870, dpr = 1;
-	let glory = 0, sung = 0, walked = 0, turning = false, began = performance.now();
+	let gift = null, allOpen = false, glory = 0, sung = 0, walked = 0, turning = false, began = performance.now();
 
 	// --- Drawing ------------------------------------------------------------------
 	const css = (hex) => '#' + hex;
@@ -58,7 +58,7 @@
 		build();
 	}
 	function build() {
-		parts = []; stars = []; rings = []; glory = 0; walked = 0; sung = 0;
+		parts = []; stars = []; rings = []; gift = null; allOpen = false; glory = 0; walked = 0; sung = 0;
 		let flat = null;
 		for (const p of sets[set].pages[page]) {
 			if (still(p)) { // Everything that never moves, in one sheet, till something that does comes along.
@@ -108,6 +108,7 @@
 			if (p.glad > 0.2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.22; ctx.drawImage(p.sheet, p.dx, p.dy); }
 			ctx.restore();
 		});
+		drawGift(now);
 		rings = rings.filter((r) => now - r.born < 700);
 		rings.forEach((r) => { const k = (now - r.born) / 700; glow(r.x, r.y, (26 + 40 * k) * scale, 'ffe699', 0.6 * (1 - k)); });
 	}
@@ -183,6 +184,24 @@
 	});
 	const flare = () => { glory = Math.min(1, glory + 0.5); };
 	function newStar(x, y, chime) { if (chime) { note([-5, -1, 2, 7, 4][Math.floor(Math.abs(x)) % 5], 0.35); } stars.push({ x: x, y: y, r: 5 + x % 5, born: performance.now() }); if (stars.length > 80) { stars.shift(); } }
+	// A lid off, and what's in it comes up into the light.
+	function paint(steps, k) { const b = bounds(steps), s = sheet((b[2] - b[0]) * k, (b[3] - b[1]) * k), c = s.getContext('2d'); c.setTransform(k, 0, 0, k, -b[0] * k, -b[1] * k); play(c, steps); return { sheet: s, dx: b[0] * k, dy: b[1] * k }; }
+	function open(p) {
+		if (!p.opened) { Object.assign(p, paint(p.open, scale), { opened: true }); }
+		gift = Object.assign({ born: performance.now(), from: [p.x, p.y - 14], name: p.gift, line: p.for, shine: p.shine }, paint(p.treasure, scale * 1.5));
+		if (parts.filter((q) => q.opened).length === 3 && !allOpen) { allOpen = true; setTimeout(() => { glory = 1; [-12, -5, 0, 4].forEach((n) => note(n, 0.25)); }, 1300); }
+	}
+	function drawGift(now) {
+		if (!gift) { return; }
+		const u = Math.min((now - gift.born) / 1100, 1), k = 1 - Math.pow(1 - u, 3), tx = wide * 0.53, ty = 112;
+		const x = left + (gift.from[0] + (tx - gift.from[0]) * k) * scale, y = top0 + (gift.from[1] + (ty - gift.from[1]) * k - (calm ? 0 : Math.abs(Math.sin(now / 700)) * 2)) * scale;
+		glow(x, y, 150 * scale * (1 + 0.45 * glory), gift.shine, 0.95 * k);
+		ctx.save(); ctx.translate(x, y); ctx.scale(0.1 + 0.9 * k, 0.1 + 0.9 * k); ctx.drawImage(gift.sheet, gift.dx, gift.dy); ctx.restore();
+		const a = Math.max(0, Math.min(1, (now - gift.born - 600) / 700));
+		ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.shadowColor = '#171127'; ctx.shadowBlur = 5 * dpr;
+		ctx.fillStyle = '#ffe58c'; ctx.font = '700 ' + 21 * scale + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(gift.name, left + tx * scale, top0 + (ty + 74) * scale);
+		ctx.fillStyle = '#fff7e6'; ctx.font = '600 ' + 15 * scale + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(gift.line, left + tx * scale, top0 + (ty + 94) * scale); ctx.restore();
+	}
 	function touch(px, py, cx, cy) {
 		if (!parts.length) { return; }
 		const x = (px - left) / scale, y = (py - top0) / scale, kind = scene();
@@ -191,7 +210,7 @@
 		for (const p of parts) { if (p.reach) { const d = Math.hypot(p.x - x, p.y - p.up - y) / p.reach; if (d < best) { best = d; near = p; } } }
 		if (near) {
 			near.hop = 1;
-			if (near.gift) { const s = document.createElement('span'); s.textContent = near.gift.toLowerCase(); s.style.left = cx + 'px'; s.style.top = (cy - 26) + 'px'; $('names').append(s); setTimeout(() => s.remove(), 1900); }
+			if (near.gift) { open(near); }
 			if (SAYS[near.says]) { voice(SAYS[near.says]); }
 			else note(near.says === 'twinkle' ? [-5, -1, 2][Math.floor(near.x) % 3] : [-12, -8, -5][Math.floor(near.x) % 3], near.says === 'twinkle' ? 0.35 : 0.22);
 		}
