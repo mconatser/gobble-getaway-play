@@ -29,7 +29,6 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -195,6 +194,12 @@ body {
    phone's graphics chip runs those while the game is busy building a map. A part
    inside an <svg> can't: the first turkey's legs stood still for that reason.
    The scene is measured in vmin (100 = the short side); the art is in ggScene. */
+/* Turned while the game's starting (Dec 24, Mark: black where the page hadn't caught up).
+   The phone's too busy to lay the page out again just then, so whatever's past the old
+   edge is the page's own color: the sky's (ggSky), and #gg-sky, a square as big as the
+   phone's long side, already painted before it turned. */
+html { background: #7d6bb0; }
+#gg-sky { position: fixed; left: 0; top: 0; width: 100vmax; height: 100vmax; z-index: 4; will-change: transform; background: #7d6bb0; }
 #gg-load {
 	--sky: #5f7fc4; --sky2: #ffd2a0; --orb: #fff1c4;
 	position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(var(--sky), var(--sky2) 82%);
@@ -275,8 +280,8 @@ body {
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-cf82a50-1224.0635.icon.png" />
-<link rel="apple-touch-icon" href="gg-cf82a50-1224.0635.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-63f17c4-1224.0717.icon.png" />
+<link rel="apple-touch-icon" href="gg-63f17c4-1224.0717.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -297,6 +302,7 @@ body {
 			// (Dec 22) SafeCopy: the save's second copy ('' takes one away), and
 			// 'gg:open', which only a crash leaves behind.
 			window.ggKeep = function (key, text) {
+				if (key === 'gg:open' && text !== '' && document.hidden) { return; } // (A last frame as you left: it wasn't a crash.)
 				try {
 					if (text === '') { localStorage.removeItem(key); } else { localStorage.setItem(key, text); }
 				} catch (e) {
@@ -307,6 +313,30 @@ body {
 				try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
 			};
 			window.addEventListener('pagehide', function () { window.ggKeep('gg:open', ''); });
+			// (Dec 24, Mark: "my game just crashed, not sure if you can read the details".) What
+			// the page itself saw go wrong, for the crash note (SafeCopy.clues).
+			function wrong(what) { if (!window.ggKept('gg:err')) { window.ggKeep('gg:err', String(what).slice(0, 300)); } }
+			window.addEventListener('error', function (e) { wrong(e.message + ' @' + String(e.filename).split('/').pop() + ':' + e.lineno); });
+			window.addEventListener('unhandledrejection', function (e) { wrong('promise: ' + (e.reason && e.reason.message || e.reason)); });
+			// The graphics chip let go (a phone short of memory does it): the picture's gone and
+			// Godot can't bring it back. So come back to what you were doing, by itself, unless
+			// it only just did.
+			document.addEventListener('webglcontextlost', function () {
+				var doing = window.ggKept('gg:open').split('|')[0], before = Number(window.ggKept('gg:lost')) || 0;
+				wrong('graphics lost: ' + window.ggKept('gg:open'));
+				window.ggKeep('gg:open', '');
+				if (Date.now() - before < 60000) { return; }
+				doing = doing || window.ggKept('gg:was').split('|')[0];
+				function again() {
+					window.ggKeep('gg:lost', String(Date.now()));
+					if (doing) { window.ggKeep('gg:was', doing + '|' + Date.now()); }
+					setTimeout(function () { location.reload(); }, 300);
+				}
+				// (Mark, the same morning: "I was just switching back into the game after switching
+				// out to report something". It goes while another app's in front, so the way back in
+				// is when to start again.)
+				if (document.hidden) { document.addEventListener('visibilitychange', function back() { if (!document.hidden) { document.removeEventListener('visibilitychange', back); again(); } }); } else { again(); }
+			}, true);
 			document.addEventListener('visibilitychange', function () { if (document.hidden) { setTimeout(function () { window.ggKeep('gg:open', ''); }, 0); } }); // (After ggResume's look at it.)
 			// Ask the browser not to clear the game's storage when space runs low
 			// (Chrome decides by itself; Firefox would put up a question).
@@ -334,6 +364,7 @@ body {
 				window.ggHeap = function () { return memory ? Math.round(memory.buffer.byteLength / 1048576) : 0; };
 			}());
 		</script>
+		<div id="gg-sky"></div>
 		<div id="gg-load" class="nest" role="status" aria-live="polite">
 			<div class="orb"></div>
 			<div class="birds"><svg viewBox="0 0 150 80" fill="none" stroke="#3a1d10" stroke-width="5" stroke-linecap="round"><path d="M10 40 Q24 22 36 40 Q48 22 62 40 M74 20 Q85 6 95 20 Q105 6 116 20 M96 62 Q107 48 117 62 Q127 48 138 62"/></svg></div>
@@ -431,6 +462,14 @@ body {
 				part('.peek div').innerHTML = '<svg viewBox="0 0 220 240">' + P('M36 240 Q40 168 110 164 Q180 168 184 240 Z', '#d0402f') + L('M78 172 V236 M142 172 V236 M44 204 H176', '#7d1f17', 7) + E(110, 116, 52, 50, '#f3c096') + P('M60 126 Q62 176 110 178 Q158 176 160 126 Q138 146 110 134 Q82 146 60 126 Z', '#8a4a24') + E(92, 108, 11, 13, '#fff') + E(130, 108, 11, 13, '#fff') + '<circle cx="96" cy="109" r="5" fill="#1d120b"/><circle cx="134" cy="109" r="5" fill="#1d120b"/>' + E(112, 128, 13, 10, '#e89a78') + P('M54 92 Q52 38 110 36 Q168 38 166 92 Q110 74 54 92 Z', '#f58a2a') + P('M48 96 Q110 70 200 98 Q180 110 160 98 Q110 82 56 104 Z', '#c9641a') + '<text x="186" y="60" font-size="64" font-weight="900" fill="#ffcf4a" stroke="#3a1d10" stroke-width="7" paint-order="stroke" font-family="sans-serif">?</text></svg>';
 				var month = new Date().getMonth(), xmas = month === 11;
 				if (xmas) { box.className = 'snow flurry'; }
+				var plate = document.getElementById('gg-sky');
+				function sky(on) { // (What shows past the edge if the phone's turned while it's busy.)
+					var c = getComputedStyle(box), top = c.getPropertyValue('--sky').trim(), low = c.getPropertyValue('--sky2').trim();
+					plate.style.display = on ? 'block' : 'none';
+					plate.style.background = 'linear-gradient(' + top + ',' + low + ')';
+					document.documentElement.style.background = top;
+				}
+				sky(true);
 				draw(xmas ? 'snow' : 'nest', xmas);
 				var first = ['The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
 				tell(first.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
@@ -489,11 +528,11 @@ body {
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
 				window.ggLoading = function (text, look, lines, hi, work) {
 					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
-					box.className = 'between ' + look; draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
+					box.className = 'between ' + look; sky(true); draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
 				};
 				window.ggLoaded = function () {
 					finish();
-					clearTimeout(hide); clearTimeout(window.ggBoot); box.classList.add('gone');
+					clearTimeout(hide); clearTimeout(window.ggBoot); box.classList.add('gone'); sky(false);
 					hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker', '.goal'].forEach(function (n) { part(n).innerHTML = ''; }); }, 620); // (Emptied: its layers give their memory back.)
 				};
 				// (Dec 23, Mark: "when I switch back and forth between you and the game it's
@@ -511,6 +550,7 @@ body {
 				// it's only left when the page went while it was hidden. Read at once, before
 				// a page that starts hidden and then shows takes the note away.)
 				var left = window.ggKept('gg:was').split('|');
+				if (left.length === 2) { window.ggKeep('gg:swept', '1'); }
 				window.ggResume = function () {
 					window.ggKeep('gg:was', '');
 					return left.length === 2 && Date.now() - Number(left[1]) < 3 * 3600000 ? left[0] : '';
@@ -526,7 +566,7 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-cf82a50-1224.0635.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-63f17c4-1224.0717.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -726,9 +766,9 @@ body {
 	};
 }());
 		</script>
-		<script src="gg-cf82a50-1224.0635.js"></script>
+		<script src="gg-63f17c4-1224.0717.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-cf82a50-1224.0635.pck":19699436,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-cf82a50-1224.0635.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-63f17c4-1224.0717.pck":19712684,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-63f17c4-1224.0717.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
