@@ -256,6 +256,9 @@ html { background: #7d6bb0; }
 @keyframes gg-fall { to { transform: translateY(540px); } }
 #gg-load .words { position: absolute; left: 0; right: 0; top: 7%; padding: 0 5%; text-align: center; text-shadow: 0 0.4vmin 0 rgba(58, 29, 16, 0.6), 0 0 2vmin rgba(58, 29, 16, 0.35); }
 #gg-load p { margin: 0; }
+#gg-load .bit { position: absolute; pointer-events: none; will-change: transform, opacity; z-index: 3; }
+#gg-load .bit svg { width: 100%; display: block; overflow: visible; }
+#gg-load .said { white-space: nowrap; padding: 0.6vmin 2.4vmin; border-radius: 99px; border: 0.5vmin solid #3a1d10; background: #fffaf0; color: #3a1d10; font-weight: 900; font-size: clamp(15px, 4.6vmin, 30px); }
 #gg-load .hello { display: inline-block; padding: 0.7vmin 2.6vmin; border-radius: 99px; border: 0.4vmin solid #3a1d10; background: #ffcf4a; color: #3a1d10; font-size: clamp(12px, 3.1vmin, 22px); font-weight: 800; letter-spacing: 0.06em; text-shadow: none; text-transform: uppercase; }
 #gg-load .where { font-size: clamp(26px, 9.5vmin, 72px); line-height: 1.1; font-weight: 900; margin-top: 1.2vmin; letter-spacing: 0.01em; }
 #gg-load .tips { position: relative; height: 12vmin; margin-top: 1.6vmin; }
@@ -280,8 +283,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-f1409c1-1224.1026.icon.png" />
-<link rel="apple-touch-icon" href="gg-f1409c1-1224.1026.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-35730ab-1224.1045.icon.png" />
+<link rel="apple-touch-icon" href="gg-35730ab-1224.1045.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -459,7 +462,14 @@ html { background: #7d6bb0; }
 					});
 				}
 				var ACORN = '<svg viewBox="0 0 100 100">' + P('M50 94 C28 84 22 64 24 46 H76 C78 64 72 84 50 94 Z', '#e0a868') + P('M16 46 C16 20 84 20 84 46 C84 54 16 54 16 46 Z', '#9a5a30') + L('M50 24 V10', '#3a1d10', 8) + L('M36 58 Q36 68 42 76', '#fff0cf', 6) + '</svg>';
-				part('.peek div').innerHTML = '<svg viewBox="0 0 220 240">' + P('M36 240 Q40 168 110 164 Q180 168 184 240 Z', '#d0402f') + L('M78 172 V236 M142 172 V236 M44 204 H176', '#7d1f17', 7) + E(110, 116, 52, 50, '#f3c096') + P('M60 126 Q62 176 110 178 Q158 176 160 126 Q138 146 110 134 Q82 146 60 126 Z', '#8a4a24') + E(92, 108, 11, 13, '#fff') + E(130, 108, 11, 13, '#fff') + '<circle cx="96" cy="109" r="5" fill="#1d120b"/><circle cx="134" cy="109" r="5" fill="#1d120b"/>' + E(112, 128, 13, 10, '#e89a78') + P('M54 92 Q52 38 110 36 Q168 38 166 92 Q110 74 54 92 Z', '#f58a2a') + P('M48 96 Q110 70 200 98 Q180 110 160 98 Q110 82 56 104 Z', '#c9641a') + '<text x="186" y="60" font-size="64" font-weight="900" fill="#ffcf4a" stroke="#3a1d10" stroke-width="7" paint-order="stroke" font-family="sans-serif">?</text></svg>';
+				// Who looks over the hill: mostly him. [picture, what they say when they're poked]
+				var PEEKERS = [
+					['hunter', '<svg viewBox="0 0 220 240">' + P('M36 240 Q40 168 110 164 Q180 168 184 240 Z', '#d0402f') + L('M78 172 V236 M142 172 V236 M44 204 H176', '#7d1f17', 7) + E(110, 116, 52, 50, '#f3c096') + P('M60 126 Q62 176 110 178 Q158 176 160 126 Q138 146 110 134 Q82 146 60 126 Z', '#8a4a24') + E(92, 108, 11, 13, '#fff') + E(130, 108, 11, 13, '#fff') + '<circle cx="96" cy="109" r="5" fill="#1d120b"/><circle cx="134" cy="109" r="5" fill="#1d120b"/>' + E(112, 128, 13, 10, '#e89a78') + P('M54 92 Q52 38 110 36 Q168 38 166 92 Q110 74 54 92 Z', '#f58a2a') + P('M48 96 Q110 70 200 98 Q180 110 160 98 Q110 82 56 104 Z', '#c9641a') + '<text x="186" y="60" font-size="64" font-weight="900" fill="#ffcf4a" stroke="#3a1d10" stroke-width="7" paint-order="stroke" font-family="sans-serif">?</text></svg>', ['Huh?', 'Oof!', 'Who did that?', 'My hat!', 'Hey now!', 'Was that a turkey?', 'I give up!']],
+					['cow', '<svg viewBox="0 0 220 240">' + P('M40 110 Q0 96 6 60 Q20 84 62 86 Z M180 110 Q220 96 214 60 Q200 84 158 86 Z', '#fff0cf') + E(40, 126, 26, 13, '#c96f2c') + E(180, 126, 26, 13, '#c96f2c') + P('M54 110 Q60 70 110 70 Q160 70 166 110 L160 240 H60 Z', '#e08a3e') + P('M56 100 Q64 60 110 60 Q156 60 164 100 L150 156 L134 120 L120 162 L108 122 L92 160 L82 120 L66 150 Z', '#c96f2c') + E(110, 196, 46, 30, '#eab0a2') + '<circle cx="94" cy="192" r="6"/><circle cx="126" cy="192" r="6"/>' + L('M96 212 Q110 222 124 212', '#3a1d10', 5) + '</svg>', ['Moo!', 'Moo?', 'That tickles!']],
+					['cat', '<svg viewBox="0 0 220 240">' + P('M56 100 L48 44 L92 70 Z M164 100 L172 44 L128 70 Z', '#f0913a') + E(110, 118, 60, 52, '#f59a3f') + P('M62 240 Q60 176 110 172 Q160 176 158 240 Z', '#f59a3f') + L('M110 68 V92 M90 72 V88 M130 72 V88', '#b85a1c', 7) + E(88, 112, 12, 15, '#c8e07a') + E(132, 112, 12, 15, '#c8e07a') + '<ellipse cx="88" cy="112" rx="4" ry="11"/><ellipse cx="132" cy="112" rx="4" ry="11"/>' + P('M102 130 H118 L110 140 Z', '#f08a94') + L('M110 140 Q100 152 92 144 M110 140 Q120 152 128 144 M60 128 L30 122 M60 138 L32 144 M160 128 L190 122 M160 138 L188 144', '#3a1d10', 4) + '</svg>', ['Mew!', 'Purr...', 'Mrow?']],
+					['snowman', '<svg viewBox="0 0 220 240">' + E(110, 214, 74, 60, '#fff') + E(110, 124, 50, 46, '#fff') + P('M64 84 H156 M78 84 V34 H142 V84 Z', '#46507a') + P('M78 74 H142 V62 H78 Z', '#e2503c') + '<circle cx="92" cy="116" r="7"/><circle cx="128" cy="116" r="7"/>' + P('M110 124 L158 134 L110 140 Z', '#f58a2a') + L('M90 146 Q110 160 130 146', '#3a1d10', 5) + P('M66 164 Q110 182 154 164 L158 180 Q110 200 62 180 Z', '#4fae5f') + '</svg>', ['Brrr!', 'Chilly, isn\'t it?', 'Hello!']]
+				];
+				part('.peek div').innerHTML = PEEKERS[0][1];
 				var month = new Date().getMonth(), xmas = month === 11;
 				if (xmas) { box.className = 'snow flurry'; }
 				var plate = document.getElementById('gg-sky');
@@ -471,8 +481,8 @@ html { background: #7d6bb0; }
 				}
 				sky(true);
 				draw(xmas ? 'snow' : 'nest', xmas);
-				var first = ['The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
-				tell(first.sort(function () { return Math.random() - 0.5; }).slice(0, 3));
+				var first = ['Poke anything you like while you wait.', 'See a hunter? Bop him.', 'The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
+				tell(first.slice(0, 1 + (Math.random() < 0.5 ? 1 : 0)).concat(first.slice(2).sort(function () { return Math.random() - 0.5; })).slice(0, 3));
 				// --- How far along (Dec 23; Sarah: "it just looked like a turkey walking forever";
 				// Mark: "no way to mathematically determine the loading time?"). Building a
 				// place is one long job, and nothing in the page can count while it runs. But
@@ -524,10 +534,79 @@ html { background: #7d6bb0; }
 					show(1);
 					if (trek.animate && now !== 'none') { trek.animate([{ transform: now }, { transform: spot(1) }], { duration: 320, easing: 'ease-out' }); }
 				}
+				// --- Poke things while you wait (Dec 24, Mark: "particularly something with the
+				// hunter there would be cute"). Every answer is one animation handed over to the
+				// graphics chip, so it finishes even when the game's too busy to listen.
+				var who = 0, bops = 0, HAT = '<svg viewBox="0 0 100 60">' + P('M18 44 Q16 8 50 8 Q84 8 82 44 Z', '#f58a2a') + P('M6 46 Q50 28 94 46 Q50 58 6 46 Z', '#d96e14') + '</svg>';
+				function fly(html, x, y, wide, steps, ms, css) {
+					if (!box.animate || box.querySelectorAll('.bit').length > 60) { return; }
+					var n = document.createElement('div'); n.className = 'bit'; n.innerHTML = html;
+					n.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + wide + 'vmin;margin:-' + wide / 2 + 'vmin 0 0 -' + wide / 2 + 'vmin;' + (css || '');
+					box.appendChild(n);
+					n.animate(steps, { duration: ms, easing: 'cubic-bezier(0.2,0.7,0.4,1)', fill: 'forwards' }).onfinish = function () { n.remove(); };
+				}
+				function say(words, x, y) {
+					var edge = Math.min(innerWidth - 70, Math.max(70, x));
+					if (!box.animate) { return; }
+					var n = document.createElement('div'); n.className = 'bit said'; n.textContent = words; n.style.left = edge + 'px'; n.style.top = Math.max(40, y) + 'px';
+					box.appendChild(n);
+					n.animate([{ opacity: 0, transform: 'translate(-50%, -60%) scale(0.4)' }, { opacity: 1, transform: 'translate(-50%, -110%) scale(1.08)', offset: 0.14 }, { opacity: 1, transform: 'translate(-50%, -115%) scale(1)', offset: 0.75 }, { opacity: 0, transform: 'translate(-50%, -160%) scale(1)' }], { duration: 1500, fill: 'forwards' }).onfinish = function () { n.remove(); };
+				}
+				function jump(el, high, turn) { if (el && el.animate) { el.animate([{ transform: 'none' }, { transform: 'translateY(-' + high + 'vmin) rotate(' + turn + 'deg)', offset: 0.4, easing: 'ease-in' }, { transform: 'none', offset: 0.8 }, { transform: 'translateY(-1vmin)', offset: 0.9 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' }); } }
+				function inside(el, x, y, more) { if (!el) { return false; } var r = el.getBoundingClientRect(); return r.width > 0 && x > r.left - more && x < r.right + more && y > r.top - more && y < r.bottom + more; }
+				function spill(x, y) { // What comes up when you poke the ground, or the sky.
+					var look = box.className, bit = [], n = 9, k;
+					if (look.indexOf('snow') >= 0) { bit = ['<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#7f97d6" stroke-width="2.5"/></svg>']; }
+					else if (look.indexOf('water') >= 0) { bit = ['<svg viewBox="0 0 20 20"><path d="M10 1 Q19 12 10 19 Q1 12 10 1 Z" fill="#c9efff" stroke="#3a86b4" stroke-width="2"/></svg>']; }
+					else if (look.indexOf('farm') >= 0 || look.indexOf('nest') >= 0) {
+						bit = ['#ff8fb0', '#ffd35a', '#fff', '#b79cff'].map(function (c) { return '<svg viewBox="0 0 40 40">' + [0, 72, 144, 216, 288].map(function (a) { return '<circle cx="20" cy="9" r="8.5" fill="' + c + '" stroke="#3a1d10" stroke-width="2" transform="rotate(' + a + ' 20 20)"/>'; }).join('') + '<circle cx="20" cy="20" r="6" fill="#ffb52e" stroke="#3a1d10" stroke-width="2"/></svg>'; }); n = 6;
+					} else { bit = ['#e2503c', '#f58a2a', '#ffcf4a', '#b5652e'].map(function (c) { return '<svg viewBox="0 0 40 40"><path d="M20 38 Q4 26 20 3 Q36 26 20 38 Z M20 38 V12" fill="' + c + '" stroke="#3a1d10" stroke-width="2.5"/></svg>'; }); }
+					for (k = 0; k < n; k++) {
+						var a = -Math.PI * (0.12 + 0.76 * (k + Math.random() * 0.6) / n), far = 9 + Math.random() * 11, spin = Math.random() * 500 - 250;
+						fly(bit[k % bit.length], x, y, 2.4 + Math.random() * 2.2, [{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * far).toFixed(1) + 'vmin,' + (Math.sin(a) * far).toFixed(1) + 'vmin) rotate(' + spin / 2 + 'deg)', opacity: 1, offset: 0.45 }, { transform: 'translate(' + (Math.cos(a) * far * 1.7).toFixed(1) + 'vmin,' + (Math.sin(a) * far * 0.2 + 12).toFixed(1) + 'vmin) rotate(' + spin + 'deg)', opacity: 0 }], 1000 + Math.random() * 500);
+					}
+				}
+				function peeks(next, soon) { // Somebody else, somewhere else.
+					var hill = part('.peek'), up = part('.peek div');
+					who = next; up.innerHTML = PEEKERS[who][1];
+					hill.style.left = (6 + Math.random() * 62) + '%';
+					up.style.animation = 'none'; void up.offsetWidth; up.style.animation = 'gg-peek ' + (soon ? 5 : 9) + 's ease-in-out ' + (soon ? 0 : 1.5) + 's infinite';
+				}
+				box.addEventListener('pointerdown', function (e) {
+					var x = e.clientX, y = e.clientY, up = part('.peek div'), r = up.getBoundingClientRect(), hill = part('.peek').getBoundingClientRect(), k;
+					e.preventDefault();
+					if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) { } }
+					if (!box.classList.contains('water') && r.top < hill.bottom - 12 && x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < hill.bottom + 8) {
+						var it = PEEKERS[who], mid = r.left + r.width / 2;
+						if (it[0] === 'hunter') {
+							bops++;
+							fly(HAT, mid, r.top + 14, 11, [{ transform: 'none', opacity: 1 }, { transform: 'translate(5vmin,-20vmin) rotate(200deg)', opacity: 1, offset: 0.5 }, { transform: 'translate(10vmin,6vmin) rotate(420deg)', opacity: 0 }], 950);
+						}
+						say(it[0] === 'hunter' && bops % 5 === 0 ? bops + ' bops!' : it[2][Math.floor(Math.random() * it[2].length)], mid, r.top);
+						up.style.animation = 'none';
+						if (up.animate) { up.animate([{ transform: 'translateY(' + Math.max(0, r.top - hill.top) + 'px)' }, { transform: 'translateY(18%) scale(1.1, 0.8)', offset: 0.35 }, { transform: 'translateY(104%)' }], { duration: 380 }); }
+						up.style.transform = 'translateY(102%)';
+						setTimeout(function () { peeks(who === 0 && Math.random() < 0.45 ? 1 + Math.floor(Math.random() * 3) : 0, true); }, 420);
+						return;
+					}
+					if (inside(part('.walker'), x, y, 0)) { jump(part('.walker'), 13, -9); say(['Gobble!', 'Gobble gobble!', 'Wheee!', 'Are we there yet?'][Math.floor(Math.random() * 4)], x, part('.walker').getBoundingClientRect().top); return; }
+					var chicks = box.querySelectorAll('.poult');
+					for (k = 0; k < chicks.length; k++) { if (inside(chicks[k], x, y, 6)) { jump(chicks[k], 11, 14); say(['Peep!', 'Cheep!', 'Again!'][k % 3], x, y - 20); return; } }
+					if (inside(part('.orb'), x, y, 10)) {
+						var orb = part('.orb').getBoundingClientRect();
+						fly('<svg viewBox="0 0 100 100">' + L('M24 40 Q32 32 40 40 M60 40 Q68 32 76 40', '#3a1d10', 6) + L('M30 58 Q50 80 70 58', '#3a1d10', 6) + '<circle cx="20" cy="56" r="8" fill="#ffa28a" opacity="0.7"/><circle cx="80" cy="56" r="8" fill="#ffa28a" opacity="0.7"/></svg>', orb.left + orb.width / 2, orb.top + orb.height / 2, 15, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], 2200);
+						if (part('.orb').animate) { part('.orb').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22) rotate(9deg)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 700 }); }
+						return;
+					}
+					if (inside(part('.birds'), x, y, 14)) { jump(part('.birds svg'), 24, -14); say('Caw!', x, y); return; }
+					if (inside(part('.goal'), x, y, 0)) { jump(part('.goal svg'), 3, 2); say(['Nearly home!', 'Knock, knock!', 'Come on in!'][Math.floor(Math.random() * 3)], x, y); spill(x, y); return; }
+					spill(x, y);
+				});
 				window.ggStarting = function () { begin('start', 2.6); };
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
 				window.ggLoading = function (text, look, lines, hi, work) {
 					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
+					bops = 0; peeks(Math.random() < 0.7 ? 0 : 1 + Math.floor(Math.random() * 3), false);
 					box.className = 'between ' + look; sky(true); draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
 				};
 				window.ggLoaded = function () {
@@ -566,7 +645,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-f1409c1-1224.1026.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-35730ab-1224.1045.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -766,9 +845,9 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-f1409c1-1224.1026.js"></script>
+		<script src="gg-35730ab-1224.1045.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-f1409c1-1224.1026.pck":20549632,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-f1409c1-1224.1026.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-35730ab-1224.1045.pck":20580536,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-35730ab-1224.1045.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
