@@ -128,6 +128,20 @@
 			o.connect(g); g.connect(out); o.start(t); o.stop(t + Math.min(2.4, 5 / r));
 		}
 	}
+	// The animals (Sarah: "the donkey doesn't heehaw"): a buzzy voice whose pitch slides, through a filter.
+	function voice(parts) {
+		if (!audio || audio.state !== 'running') { return; }
+		let t = audio.currentTime + 0.01;
+		for (const [from, to, d, cut, loud, shake] of parts) {
+			const o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain(), w = audio.createOscillator(), wg = audio.createGain();
+			o.type = 'sawtooth'; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + d);
+			w.frequency.value = shake; wg.gain.value = from * 0.05; w.connect(wg); wg.connect(o.frequency);
+			f.type = 'lowpass'; f.frequency.value = cut;
+			g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(loud, t + 0.05); g.gain.setValueAtTime(loud, t + d * 0.65); g.gain.linearRampToValueAtTime(0.0001, t + d);
+			o.connect(f); f.connect(g); g.connect(out); o.start(t); w.start(t); o.stop(t + d); w.stop(t + d); t += d;
+		}
+	}
+	const SAYS = { heehaw: [[520, 760, 0.26, 3000, 0.12, 31], [250, 168, 0.42, 1900, 0.3, 24], [540, 740, 0.24, 3000, 0.09, 31], [235, 150, 0.5, 1700, 0.22, 24]], baa: [[350, 320, 0.5, 2200, 0.16, 17]], moo: [[150, 118, 1.0, 800, 0.32, 5]] };
 	setInterval(() => { // Silent Night, a little ahead of time.
 		if (!audio || audio.state !== 'running' || !wantMusic || !book || scene() === 'host') { return; }
 		const step = 0.1; noteIn -= step; chordIn -= step;
@@ -178,7 +192,8 @@
 		if (near) {
 			near.hop = 1;
 			if (near.gift) { const s = document.createElement('span'); s.textContent = near.gift.toLowerCase(); s.style.left = cx + 'px'; s.style.top = (cy - 26) + 'px'; $('names').append(s); setTimeout(() => s.remove(), 1900); }
-			note(near.says === 'twinkle' ? [-5, -1, 2][Math.floor(near.x) % 3] : [-12, -8, -5][Math.floor(near.x) % 3], near.says === 'twinkle' ? 0.35 : 0.22);
+			if (SAYS[near.says]) { voice(SAYS[near.says]); }
+			else note(near.says === 'twinkle' ? [-5, -1, 2][Math.floor(near.x) % 3] : [-12, -8, -5][Math.floor(near.x) % 3], near.says === 'twinkle' ? 0.35 : 0.22);
 		}
 		if (kind === 'road' || kind === 'going' || kind === 'star') { if (kind !== 'star' || !near || near.walks) { walk(); } if (kind === 'star') { flare(); } }
 		else if (kind === 'field') { if (!near && y < 220) { newStar(x, y, true); } }

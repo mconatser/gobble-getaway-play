@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color this: Glory to God in the Highest</title>
+<meta name="description" content="A picture to color by number. Just tap: nothing to install, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Color this: Glory to God in the Highest">
+<meta property="og:description" content="A picture to color by number. Just tap: nothing to install, no sign-up.">
+<meta property="og:url" content="https://mconatser.github.io/gobble-getaway-play/c/story_host.html">
+<meta property="og:image" content="https://mconatser.github.io/gobble-getaway-play/c/story_host.jpg">
+<link rel="icon" href="../app-icon-192.png">
+<link rel="stylesheet" href="color.css?v=8f2a2d6a7d06">
+</head>
+<body>
+<main id="room">
+<header><h1>Glory to God in the Highest</h1><p id="how" role="status">Getting your picture...</p><button id="print" class="soft" type="button">Print</button></header>
+<div id="stage"><canvas id="page" width="1200" height="1200" role="img" aria-label="Glory to God in the Highest, a picture to color by number"></canvas><canvas id="numbers"></canvas></div>
+<div id="tray"><div id="paints" role="group" aria-label="Colors"></div><button id="hint" type="button">Hint</button></div>
+</main>
+<dialog id="finished" aria-labelledby="well"><canvas id="art" width="520" height="520" aria-hidden="true"></canvas><h2 id="well">Beautiful! It's finished.</h2><p>Send it back to whoever sent it to you?</p>
+<div class="row"><button id="share" class="go" type="button">Send my picture</button><a class="button" href="story_going.html">Color another</a><a class="button" href="./">See every picture</a><button id="again" class="soft" type="button">Color this one again</button><a class="button soft" href="../">From Gobble County, a free family game</a></div></dialog>
+<section id="paper" aria-hidden="true"><h2>Glory to God in the Highest</h2><canvas id="sheet"></canvas><div id="key"></div></section>
+<script>const PAGE = {"id":"story_host","map":"../coloring/story_host.png?v=94e3d961","colors":["2d2594","524499","9a7da3","c7a39a","edc399","fdf1db","e8ae82","ebf0ff","fad779","8c9b7a","96ab6d","ebddbd","c47a55","d05143","8085ba","866a6f"],"spaces":[[0,599,88,89.0],[1,232,246,68.7],[-2,1,328,2.0],[-2,1199,329,1.0],[1,1043,430,5.6],[2,419,462,48.7],[-3,347,418,3.6],[2,221,523,52.5],[2,750,639,56.2],[2,1155,488,45.0],[2,49,491,43.0],[2,980,506,53.8],[3,207,862,102.0],[-4,3,677,4.0],[-4,1198,683,2.0],[4,846,964,32.0],[4,37,987,36.0],[5,606,307,13.0],[5,311,317,13.0],[5,745,312,12.4],[5,1182,346,12.4],[5,163,330,12.2],[5,1040,331,12.2],[5,689,450,19.4],[5,299,388,8.0],[5,331,373,5.0],[5,318,385,6.0],[5,139,381,6.4],[5,153,408,9.0],[-6,1015,385,4.0],[5,1047,409,9.0],[5,1191,424,8.2],[-6,1198,378,2.0],[5,324,459,19.8],[5,879,459,19.4],[5,134,475,19.4],[5,707,569,15.0],[5,338,601,26.8],[5,863,601,26.2],[5,347,511,6.0],[5,854,511,6.0],[-6,329,510,4.0],[-6,871,510,4.0],[5,891,513,5.6],[5,66,627,25.8],[5,1135,626,25.8],[5,888,757,19.8],[5,312,757,19.8],[5,1159,782,19.4],[5,41,782,19.4],[5,56,1060,23.4],[5,1164,1060,24.0],[-7,606,274,4.2],[-7,461,277,4.0],[-7,740,277,4.0],[-7,312,283,4.0],[-7,888,283,4.0],[-7,470,281,1.0],[-7,471,284,1.0],[-7,462,291,4.2],[-7,168,296,4.2],[-7,1034,296,4.2],[-7,1026,307,1.0],[-7,22,311,4.0],[-7,1179,311,4.0],[-7,22,325,3.2],[-7,32,319,1.0],[6,515,421,7.0],[6,686,401,6.2],[6,324,410,7.0],[6,876,410,7.0],[6,136,445,7.0],[6,1066,426,6.4],[-7,862,420,1.0],[6,426,525,6.6],[6,613,528,9.8],[6,776,525,7.0],[6,339,537,9.6],[6,861,537,9.4],[6,70,563,10.0],[6,1130,563,10.0],[6,661,606,7.0],[6,117,640,7.2],[6,1084,640,7.2],[6,537,974,7.2],[6,687,974,7.2],[6,450,979,9.4],[6,772,979,9.4],[6,611,992,9.0],[6,658,1047,6.4],[7,890,317,13.0],[7,458,312,12.4],[7,21,346,12.8],[7,447,392,9.4],[-8,869,378,4.4],[7,882,385,6.0],[7,8,426,9.0],[-8,1,380,2.0],[7,1068,475,19.4],[7,513,450,19.4],[7,493,569,15.0],[7,1086,594,15.0],[7,609,592,25.8],[7,584,746,19.6],[8,717,249,6.4],[-9,591,276,4.0],[-9,446,280,4.0],[-9,756,282,4.0],[-9,297,287,4.0],[-9,905,288,4.0],[-9,886,276,1.0],[-9,152,298,4.0],[-9,1050,301,4.0],[-9,7,316,4.0],[-9,1195,316,4.0],[8,492,406,6.0],[8,710,408,6.0],[-9,49,395,1.4],[8,303,412,6.2],[8,899,413,6.0],[8,113,431,6.0],[8,1089,433,6.0],[8,510,491,5.0],[8,697,491,5.0],[8,321,501,5.0],[8,887,501,5.0],[8,582,534,8.6],[8,131,516,5.0],[8,1075,516,5.0],[8,310,546,9.0],[8,892,546,9.0],[8,39,569,8.6],[8,1163,570,8.6],[8,502,644,7.2],[8,605,646,7.0],[8,873,655,7.0],[8,338,655,7.0],[8,63,681,7.0],[8,1146,681,7.0],[8,227,732,5.8],[8,477,774,6.4],[9,957,1066,76.0],[9,523,1046,29.4],[-10,14,1052,1.0],[10,477,1008,13.6],[10,491,1100,14.8],[10,377,1115,25.2],[11,421,1036,12.0],[11,801,1036,12.0],[12,634,1054,14.2],[12,541,1123,23.8],[-13,628,1074,1.0],[13,582,1047,10.6],[-14,621,982,1.0],[-14,622,983,1.0],[14,760,1013,13.8],[14,845,1115,25.2],[15,1059,1068,7.6],[15,160,1068,7.6]]};</script>
+<script src="color.js?v=8f2a2d6a7d06"></script>
+</body>
+</html>

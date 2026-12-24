@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Color this: Gold, Frankincense and Myrrh</title>
+<meta name="description" content="A picture to color by number. Just tap: nothing to install, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Color this: Gold, Frankincense and Myrrh">
+<meta property="og:description" content="A picture to color by number. Just tap: nothing to install, no sign-up.">
+<meta property="og:url" content="https://mconatser.github.io/gobble-getaway-play/c/story_gifts.html">
+<meta property="og:image" content="https://mconatser.github.io/gobble-getaway-play/c/story_gifts.jpg">
+<link rel="icon" href="../app-icon-192.png">
+<link rel="stylesheet" href="color.css?v=8f2a2d6a7d06">
+</head>
+<body>
+<main id="room">
+<header><h1>Gold, Frankincense and Myrrh</h1><p id="how" role="status">Getting your picture...</p><button id="print" class="soft" type="button">Print</button></header>
+<div id="stage"><canvas id="page" width="1200" height="1200" role="img" aria-label="Gold, Frankincense and Myrrh, a picture to color by number"></canvas><canvas id="numbers"></canvas></div>
+<div id="tray"><div id="paints" role="group" aria-label="Colors"></div><button id="hint" type="button">Hint</button></div>
+</main>
+<dialog id="finished" aria-labelledby="well"><canvas id="art" width="520" height="520" aria-hidden="true"></canvas><h2 id="well">Beautiful! It's finished.</h2><p>Send it back to whoever sent it to you?</p>
+<div class="row"><button id="share" class="go" type="button">Send my picture</button><a class="button" href="cottage.html">Color another</a><a class="button" href="./">See every picture</a><button id="again" class="soft" type="button">Color this one again</button><a class="button soft" href="../">From Gobble County, a free family game</a></div></dialog>
+<section id="paper" aria-hidden="true"><h2>Gold, Frankincense and Myrrh</h2><canvas id="sheet"></canvas><div id="key"></div></section>
+<script>const PAGE = {"id":"story_gifts","map":"../coloring/story_gifts.png?v=b88fefca","colors":["ad7a61","cf9b73","efc595","282887","e8ae56","547db2","875538","507cd5","93bcf2","fdf3d9","a74fa7","f8d679","359c99","ef8843","e3eaf4","d04d33","5c61af","f9c13e","e4c7bb"],"spaces":[[0,583,358,359.0],[0,1134,919,18.6],[-1,1127,881,1.0],[-1,1126,883,1.0],[-1,1125,885,1.0],[-1,1123,890,1.0],[-1,1121,895,1.0],[0,1170,935,12.0],[-1,895,960,4.2],[0,452,949,5.4],[0,1106,1037,11.6],[-1,1196,988,4.0],[0,1179,1074,21.0],[0,532,1005,9.2],[-1,1054,1050,1.0],[0,104,1102,6.4],[0,564,1170,30.4],[0,708,1108,13.4],[0,885,1154,23.4],[0,1185,1191,9.0],[1,664,882,165.8],[1,129,999,51.1],[-2,864,948,1.0],[1,897,1117,7.0],[2,61,452,16.8],[2,1157,812,20.2],[2,5,859,6.0],[-3,41,865,1.0],[2,941,911,14.6],[-3,2,929,3.0],[2,86,942,8.8],[-3,878,943,5.0],[2,1059,955,9.4],[2,840,1019,11.0],[2,644,1100,7.0],[3,139,769,99.0],[4,1165,973,9.0],[-5,886,1013,4.0],[-5,813,1124,2.0],[4,700,1160,6.0],[-5,1198,1139,1.0],[-5,1185,1168,3.2],[-5,817,1177,2.0],[-5,1093,1178,2.0],[-5,830,1178,2.0],[-5,846,1179,2.0],[-5,995,1181,2.0],[5,827,1163,10.4],[5,1148,1153,16.0],[-6,709,1150,3.6],[6,1137,859,7.6],[6,39,883,7.8],[7,467,904,6.2],[-8,437,915,4.2],[-8,492,919,1.4],[7,459,926,8.2],[-8,494,921,1.0],[-8,487,923,1.0],[-8,488,924,1.0],[-8,490,925,1.0],[-8,493,928,1.4],[7,936,979,19.8],[7,1049,1110,38.2],[-8,850,1004,3.0],[-8,847,1034,1.4],[7,861,1097,8.0],[-8,900,1094,3.0],[8,983,994,19.6],[9,87,614,12.8],[9,859,963,7.2],[9,901,998,5.8],[9,893,1068,10.2],[10,55,953,20.4],[-11,48,908,1.0],[-11,49,911,1.0],[-11,50,915,1.0],[-11,52,918,1.0],[10,8,952,9.2],[-11,46,979,1.0],[10,40,1115,20.0],[11,22,815,6.2],[-12,2,823,2.0],[-12,46,829,1.0],[11,14,837,8.0],[-12,41,834,1.0],[-12,43,835,1.0],[-12,47,838,1.4],[11,459,1039,8.0],[-12,517,1039,1.0],[11,657,1117,7.0],[12,268,992,16.8],[12,280,1035,7.6],[-13,187,1015,1.0],[12,185,1036,5.2],[-13,260,1044,2.0],[12,157,1121,32.0],[13,244,1055,8.0],[14,245,921,6.2],[-15,214,931,4.2],[-15,269,935,1.0],[14,236,943,8.0],[-15,264,940,1.0],[-15,266,941,1.0],[-15,270,944,1.4],[-15,207,944,1.0],[14,213,1022,16.2],[14,764,1120,6.6],[14,776,1137,7.0],[14,765,1173,23.4],[15,501,1012,18.2],[15,408,1019,5.0],[-16,419,1026,1.0],[-16,479,1028,1.0],[15,380,1104,32.2],[-16,788,1120,3.0],[-16,706,1128,4.0],[-16,699,1172,4.0],[-16,1100,1183,3.6],[-16,716,1178,1.0],[16,435,1005,16.2],[17,25,991,8.0],[17,645,1154,23.4],[-19,229,976,1.0],[-19,253,1018,1.0],[18,884,1100,7.0]]};</script>
+<script src="color.js?v=8f2a2d6a7d06"></script>
+</body>
+</html>
