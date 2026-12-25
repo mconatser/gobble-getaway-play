@@ -283,8 +283,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-dfa6c99-1224.2339.icon.png" />
-<link rel="apple-touch-icon" href="gg-dfa6c99-1224.2339.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-bf5fe80-1225.0006.icon.png" />
+<link rel="apple-touch-icon" href="gg-bf5fe80-1225.0006.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -439,6 +439,8 @@ html { background: #7d6bb0; }
 					return out;
 				}
 				function legs(x, y, len, w) { return '<svg viewBox="0 0 240 220">' + L('M' + x + ' ' + y + ' v' + len + ' l-13 7 m13 -7 l17 7', '#3a1d10', w + 7) + L('M' + x + ' ' + y + ' v' + len + ' l-13 7 m13 -7 l17 7', '#f58a2a', w) + '</svg>'; }
+				// (Round the neck, and moving as the head does, so it goes where the neck goes, but over the body. Mark, Dec 24: it sat down on her chest.)
+				var SCARF = P('M152 92 Q132 82 112 92 L114 110 Q133 101 150 108 Z', '#3f9650') + L('M121 90 L123 104', '#fff3d6', 5) + P('M150 80 Q170 95 193 86 Q197 96 191 106 Q168 115 145 99 Q144 88 150 80 Z', '#4fae5f') + L('M163 91 L159 105 M180 92 L180 107', '#fff3d6', 5) + P('M146 88 Q157 84 159 94 Q160 105 150 107 Q141 103 146 88 Z', '#4fae5f');
 				var GOAL = { wood: 'oak', snow: 'cabin', water: 'light', farm: 'barn', nest: 'cottage' };
 				function draw(look, xmas) {
 					part('.goal').innerHTML = '<svg viewBox="-90 -178 180 190">' + at(0, 6, 1.12, A[GOAL[look] || 'oak'] + (GOAL[look] === 'oak' || !GOAL[look] ? at(-62, 4, 0.72, A.sign) : '')) + '</svg>';
@@ -452,7 +454,7 @@ html { background: #7d6bb0; }
 					part('.walker').innerHTML = '<div class="leg">' + legs(104, 154, 44, 9) + '</div>'
 						+ '<div class="bob"><div class="tail" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + fan + '</svg></div>'
 						+ '<div class="head" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + P('M128 128 Q150 104 152 66 L192 72 Q190 124 160 150 Z', '#6f9ae8') + E(176, 62, 27, 25, '#86adf5') + P('M196 56 L228 66 L196 76 Z', '#ffb52e') + P('M192 74 Q206 94 194 108 Q180 98 184 76 Z', '#e2503c') + E(184, 54, 11, 12, '#fff') + '<circle cx="188" cy="55" r="5.5" fill="#1d120b"/><circle cx="190" cy="52.500" r="1.8" fill="#fff"/>' + E(168, 76, 6, 3.5, '#f7a9b8').replace(/ stroke="#3a1d10" stroke-width="5"/, '') + hat + '</svg></div>'
-						+ '<svg style="position:absolute;inset:0" viewBox="0 0 240 220">' + E(112, 122, 56, 45, '#a5622f') + L('M126 156 Q152 150 160 124', '#c98a4a', 7) + P('M72 112 Q104 90 134 116 Q124 148 92 146 Q100 138 84 136 Q90 128 74 126 Q80 118 72 112 Z', '#7a4520') + (look === 'snow' ? P('M134 108 Q156 122 184 112 L182 126 Q156 136 130 122 Z M136 120 L118 152 L134 158 L148 126 Z', '#4fae5f') : '') + '</svg></div>'
+						+ '<svg style="position:absolute;inset:0" viewBox="0 0 240 220">' + E(112, 122, 56, 45, '#a5622f') + L('M126 156 Q152 150 160 124', '#c98a4a', 7) + P('M72 112 Q104 90 134 116 Q124 148 92 146 Q100 138 84 136 Q90 128 74 126 Q80 118 72 112 Z', '#7a4520') + '</svg>' + (look === 'snow' ? '<div class="head" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + SCARF + '</svg></div>' : '') + '</div>'
 						+ '<div class="leg b">' + legs(124, 156, 44, 9) + '</div>';
 					box.querySelectorAll('.poult').forEach(function (n) { n.remove(); });
 					['#ffd97a', '#e8b27a', '#fff0cf'].forEach(function (c, i) {
@@ -657,7 +659,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-dfa6c99-1224.2339.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-bf5fe80-1225.0006.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -857,9 +859,9 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-dfa6c99-1224.2339.js"></script>
+		<script src="gg-bf5fe80-1225.0006.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-dfa6c99-1224.2339.pck":46657768,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-dfa6c99-1224.2339.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-bf5fe80-1225.0006.pck":49115360,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-bf5fe80-1225.0006.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
