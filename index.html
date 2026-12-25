@@ -212,8 +212,9 @@ html { background: #7d6bb0; }
 #gg-load.farm { --sky: #5fa9e6; --sky2: #ffe6ae; }
 #gg-load.nest { --sky: #5b4a94; --sky2: #ffb98a; --orb: #ffe7a8; }
 #gg-load .orb { position: absolute; right: 12%; top: 9%; width: 15vmin; height: 15vmin; border-radius: 50%; background: var(--orb); box-shadow: 0 0 9vmin var(--orb); }
+@media (orientation: portrait) { #gg-load .orb { top: 25%; width: 24vmin; height: 24vmin; } } /* (Not behind the name.) */
 #gg-load .band { position: absolute; left: 0; bottom: 0; width: 100%; }
-#gg-load .band svg { width: 260vmin; margin-left: -8vmin; height: 100%; flex: none; display: block; overflow: visible; }
+#gg-load .band svg { width: 260vmin; margin-left: -16vmin; height: 100%; flex: none; display: block; overflow: visible; }
 #gg-load .far { height: 52vmin; }
 #gg-load .mid { height: 42vmin; }
 #gg-load .low { height: 22vmin; }
@@ -221,6 +222,8 @@ html { background: #7d6bb0; }
    how the turkey moves or it getting across the screen"): it sets off on the
    left, eats the acorns along the path, and gets to the door when it's ready. */
 #gg-load .trek { position: absolute; left: 0; bottom: 0; width: 0; height: 100%; will-change: transform; transform: translateX(4vmin); } /* (No transition: one still running keeps the walk off the graphics chip, so the acorns went and the turkey stayed. Dec 24.) */
+#gg-load .lean { position: absolute; left: 0; bottom: 0; width: 36vmin; height: 100%; }
+#gg-load .drift { position: absolute; inset: 0 -36vmin; pointer-events: none; }
 #gg-load .goal { position: absolute; right: 2vmin; bottom: 13vmin; width: 36vmin; height: 40vmin; }
 #gg-load .goal svg { width: 100%; height: 100%; display: block; overflow: visible; }
 #gg-load .crumb { position: absolute; bottom: 5.5vmin; width: 5vmin; height: 5vmin; will-change: transform, opacity; }
@@ -265,6 +268,41 @@ html { background: #7d6bb0; }
 #gg-load .tip { position: absolute; left: 0; right: 0; font-size: clamp(14px, 4vmin, 28px); font-weight: 700; opacity: 0; will-change: opacity; animation: gg-tip 13.5s linear infinite; }
 #gg-load .tip:nth-child(2) { animation-delay: 4.5s; } #gg-load .tip:nth-child(3) { animation-delay: 9s; }
 @keyframes gg-tip { 0% { opacity: 0; } 3%, 30% { opacity: 1; } 33.3%, 100% { opacity: 0; } }
+/* PULL THE PICTURE (Christmas morning, Mark: something cutesy to do on the loading screens).
+   While the game reads its scripts the page is deaf: no tap is heard for seconds. Scrolling
+   isn't the page's job, though: the browser does that itself, and it moves whatever's tied to
+   the scroll too. So a clear strip lies over the picture, three screens wide and snapped to the
+   middle. A finger pulls it, the hills slide by, the turkey leans and little ones come up from
+   behind the hill, and let go, it all springs back; with the page asleep the whole time. */
+#gg-load .pull { position: absolute; inset: 0; z-index: 6; overflow-x: scroll; overflow-y: hidden; overscroll-behavior: none; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; }
+#gg-load .pull::-webkit-scrollbar { display: none; }
+#gg-load .pull i { display: block; width: 300%; height: 100%; }
+#gg-load .pull b { display: block; width: 33.333%; height: 100%; margin: 0 auto; scroll-snap-align: center; }
+#gg-load .hider { display: none; position: absolute; bottom: 15vmin; width: 15vmin; height: 17vmin; overflow: hidden; pointer-events: none; }
+#gg-load .hider div { will-change: transform; transform: translateY(105%); }
+#gg-load .hider svg { width: 100%; display: block; }
+#gg-load .face { position: absolute; inset: 0; opacity: 0; }
+#gg-load .face svg { width: 100%; height: 100%; display: block; }
+@supports (animation-timeline: scroll()) and (timeline-scope: --pull) {
+	#gg-load { timeline-scope: --pull; }
+	#gg-load .pull { scroll-timeline: --pull x; }
+	#gg-load .band, #gg-load .lean, #gg-load .face, #gg-load .hider div, #gg-load .drift { will-change: transform; animation: gg-pull-far linear both; animation-timeline: --pull; }
+	#gg-load .mid { animation-name: gg-pull-mid; }
+	#gg-load .low { animation-name: gg-pull-low; }
+	#gg-load .lean { animation-name: gg-pull-lean; transform-origin: 50% 96%; }
+	#gg-load .drift { animation-name: gg-pull-drift; }
+	#gg-load .face { animation-name: gg-pull-face; }
+	#gg-load .hider { display: block; }
+	#gg-load .hider.l div { animation-name: gg-pull-up; animation-direction: normal; }
+	#gg-load .hider.r div { animation-name: gg-pull-up; animation-direction: reverse; }
+}
+@keyframes gg-pull-far { from { transform: translateX(5vmin); } to { transform: translateX(-5vmin); } }
+@keyframes gg-pull-mid { from { transform: translateX(10vmin); } to { transform: translateX(-10vmin); } }
+@keyframes gg-pull-low { from { transform: translateX(15vmin); } to { transform: translateX(-15vmin); } }
+@keyframes gg-pull-lean { 0% { transform: rotate(16deg) scale(1.08, 0.94); } 50% { transform: none; } 100% { transform: rotate(-16deg) scale(1.08, 0.94); } }
+@keyframes gg-pull-drift { from { transform: translateX(34vmin); } to { transform: translateX(-34vmin); } }
+@keyframes gg-pull-face { 0% { opacity: 1; transform: rotate(40deg); } 40%, 60% { opacity: 0; transform: none; } 100% { opacity: 1; transform: rotate(-40deg); } }
+@keyframes gg-pull-up { 0% { transform: translateY(4%) rotate(-7deg); } 22% { transform: translateY(0) rotate(7deg); } 44%, 100% { transform: translateY(105%); } }
 @media (prefers-reduced-motion: reduce) { #gg-load .flakes, #gg-load .peek div { animation: none; } }
 /* Gobble Getaway: a short "turn sideways" hint for phones held upright. */
 #turn-hint {
@@ -283,8 +321,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-7e78ec8-1225.0557.icon.png" />
-<link rel="apple-touch-icon" href="gg-7e78ec8-1225.0557.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-5626c9a-1225.0652.icon.png" />
+<link rel="apple-touch-icon" href="gg-5626c9a-1225.0652.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -369,17 +407,19 @@ html { background: #7d6bb0; }
 		</script>
 		<div id="gg-sky"></div>
 		<div id="gg-load" class="nest" role="status" aria-live="polite">
-			<div class="orb"></div>
+			<div class="orb"><div class="face"></div></div>
 			<div class="birds"><svg viewBox="0 0 150 80" fill="none" stroke="#3a1d10" stroke-width="5" stroke-linecap="round"><path d="M10 40 Q24 22 36 40 Q48 22 62 40 M74 20 Q85 6 95 20 Q105 6 116 20 M96 62 Q107 48 117 62 Q127 48 138 62"/></svg></div>
 			<div class="band far"></div>
 			<div class="band mid"></div>
 			<div class="peek"><div></div></div>
+			<div class="hider l" style="left:24%"><div></div></div><div class="hider r" style="left:41%"><div></div></div><div class="hider l" style="left:55%"><div></div></div><div class="hider r" style="left:69%"><div></div></div>
 			<div class="band low"></div>
 			<div class="goal"></div>
 			<div class="crumbs"></div>
-			<div class="trek"><div class="walker"></div></div>
-			<div class="flakes"></div>
+			<div class="trek"><div class="lean"><div class="walker"></div></div></div>
+			<div class="drift"><div class="flakes"></div></div>
 			<div class="words"><p class="hello">Good to see you</p><p class="where">Gobble County</p><div class="tips"><p class="tip"></p><p class="tip"></p><p class="tip"></p></div></div>
+			<div class="pull" tabindex="-1"><i><b></b></i></div>
 		</div>
 		<script>
 			(function () {
@@ -427,14 +467,14 @@ html { background: #7d6bb0; }
 				function hills(h, y, bump, fillc, extra) { // One 2600-wide piece whose ends meet, twice.
 					var d = 'M0 ' + h + ' V' + y, n = 4, w = 2600 / n;
 					for (var i = 0; i < n; i++) { d += ' Q' + (w * (i + 0.25)) + ' ' + (y - bump * 1.4) + ' ' + (w * (i + 0.5)) + ' ' + y + ' T' + (w * (i + 1)) + ' ' + y; }
-					var one = '<svg viewBox="0 0 2600 ' + h + '" aria-hidden="true">' + extra[0] + '<path d="' + d + ' V' + h + ' Z" fill="' + fillc + '"/>' + extra[1] + '</svg>';
+					var one = '<svg viewBox="0 0 2600 ' + h + '" aria-hidden="true">' + extra[0] + '<path class="hill" d="' + d + ' V' + h + ' Z" fill="' + fillc + '"/>' + extra[1] + '</svg>';
 					return one;
 				}
 				function row(things, y, k, wave) {
 					var out = '', w = 2600 / things.length;
 					things.forEach(function (t, i) {
 						t = t === 'cabin0' ? 'cottage' : t;
-						if (t) { var x = w * (i + 0.5); out += at(x, y - (wave ? Math.sin(x / 2600 * 8 * Math.PI) * wave : 0), k * (1 + ((i * 7) % 5 - 2) * 0.05), A[t]); }
+						if (t) { var x = w * (i + 0.5); out += at(x, y - (wave ? Math.sin(x / 2600 * 8 * Math.PI) * wave : 0), k * (1 + ((i * 7) % 5 - 2) * 0.05), A[t]).replace('<g ', '<g data-t="' + t + '" '); }
 					});
 					return out;
 				}
@@ -447,7 +487,7 @@ html { background: #7d6bb0; }
 					var k = LOOKS[look] || LOOKS.wood, sea = look === 'water';
 					part('.far').innerHTML = hills(520, 150, 70, k[0], ['', '']);
 					part('.mid').innerHTML = hills(420, 205, sea ? 0 : 34, k[1], [sea ? row(k[3], 214, 1.05) : '', sea ? L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (60 + i * 200) + ' ' + (236 + (i % 3) * 22) + ' q15 -10 30 0 t30 0'; }).join(' '), '#bfe8f7', 5) : row(k[3], 212, 1.05, 24)]);
-					part('.low').innerHTML = hills(220, 64, 8, k[2], [row(k[4], 74, 0.86), L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (70 + i * 200) + ' ' + (128 + (i % 3) * 26) + ' h' + (22 + (i % 4) * 12); }).join(' '), look === 'snow' ? '#d3e0f5' : 'rgba(58,29,16,0.22)', 7)]);
+					part('.low').innerHTML = hills(220, 64, 8, k[2], [row(k[4], 63, 0.86), L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (70 + i * 200) + ' ' + (128 + (i % 3) * 26) + ' h' + (22 + (i % 4) * 12); }).join(' '), look === 'snow' ? '#d3e0f5' : 'rgba(58,29,16,0.22)', 7)]);
 					var fan = [[-112, '#e2503c'], [-20, '#e2503c'], [-92, '#f58a2a'], [-42, '#f58a2a'], [-67, '#ffcf4a']].map(function (f) { return E(0, 0, 44, 15, f[1], 'translate(82 118) rotate(' + (f[0] - 32) + ') translate(52 0)'); }).join('');
 					var hat = xmas ? P('M146 40 Q150 4 190 8 Q214 14 216 40 Q204 28 196 30 L200 46 Z', '#e2503c') + E(217, 44, 8, 8, '#fff') + P('M140 48 Q172 26 204 42 L206 54 Q172 40 144 60 Z', '#fff')
 						: look === 'farm' || sea ? P('M154 36 Q156 10 178 12 Q198 14 198 38 Z', '#ffd98a') + P('M128 42 Q174 26 220 44 Q174 54 128 42 Z', '#ffe3a3') + L('M156 32 Q176 26 197 34', '#e2503c', 7) : '';
@@ -460,7 +500,7 @@ html { background: #7d6bb0; }
 					['#ffd97a', '#e8b27a', '#fff0cf'].forEach(function (c, i) {
 						var n = document.createElement('div'); n.className = 'poult'; n.style.left = (-9 - i * 11) + 'vmin';
 						n.innerHTML = '<div class="foot"><svg viewBox="0 0 100 100">' + L('M46 68 v20 h9', '#c96a14', 6) + '</svg></div><div class="foot b"><svg viewBox="0 0 100 100">' + L('M54 68 v20 h9', '#c96a14', 6) + '</svg></div><div class="hop" style="animation-delay:-' + (i * 0.13) + 's"><svg viewBox="0 0 100 100">' + P('M24 54 L6 40 L12 62 Z', c) + E(46, 56, 28, 23, c) + E(64, 34, 19, 18, c) + P('M80 32 L96 38 L80 44 Z', '#ffb52e') + '<circle cx="68" cy="32" r="4" fill="#1d120b"/>' + P('M34 54 Q46 48 54 58 Q44 68 34 54 Z', '#fff8e0') + (xmas && i === 1 ? P('M50 22 Q56 2 74 4 L78 22 Q64 14 50 22 Z', '#e2503c') + E(76, 4, 5, 5, '#fff') : '') + '</svg></div>';
-						trek.insertBefore(n, part('.walker'));
+						part('.lean').insertBefore(n, part('.walker'));
 					});
 				}
 				var ACORN = '<svg viewBox="0 0 100 100">' + P('M50 94 C28 84 22 64 24 46 H76 C78 64 72 84 50 94 Z', '#e0a868') + P('M16 46 C16 20 84 20 84 46 C84 54 16 54 16 46 Z', '#9a5a30') + L('M50 24 V10', '#3a1d10', 8) + L('M36 58 Q36 68 42 76', '#fff0cf', 6) + '</svg>';
@@ -483,7 +523,7 @@ html { background: #7d6bb0; }
 				}
 				sky(true);
 				draw(xmas ? 'snow' : 'nest', xmas);
-				var first = ['Poke anything you like while you wait.', 'See a hunter? Bop him.', 'The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
+				var first = ['Touch anything you like while you wait.', 'Pull the picture sideways. Who\'s hiding?', 'The turkey is putting its hat on.', 'Sweeping the porch.', 'Counting the acorns.', 'Waking the chickens.', 'Baby turkeys are called poults.', 'Somebody lost an acorn. Follow it!', 'Putting the coffee on.', 'A group of turkeys is called a rafter.'];
 				tell(first.slice(0, 1 + (Math.random() < 0.5 ? 1 : 0)).concat(first.slice(2).sort(function () { return Math.random() - 0.5; })).slice(0, 3));
 				// --- How far along (Dec 23; Sarah: "it just looked like a turkey walking forever";
 				// Mark: "no way to mathematically determine the loading time?"). Building a
@@ -580,6 +620,127 @@ html { background: #7d6bb0; }
 						fly(bit[k % bit.length], x, y, 2.4 + Math.random() * 2.2, [{ transform: 'scale(0.3)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * far).toFixed(1) + 'vmin,' + (Math.sin(a) * far).toFixed(1) + 'vmin) rotate(' + spin / 2 + 'deg)', opacity: 1, offset: 0.45 }, { transform: 'translate(' + (Math.cos(a) * far * 1.7).toFixed(1) + 'vmin,' + (Math.sin(a) * far * 0.2 + 12).toFixed(1) + 'vmin) rotate(' + spin + 'deg)', opacity: 0 }], 1000 + Math.random() * 500);
 					}
 				}
+				// --- Everything you can see does something (Christmas morning, Mark: "not just poking the
+				// hunters... generally being able to interact with things... something cutesy"). A touch
+				// lifts the thing itself out of the picture as its own box (so the graphics chip
+				// moves it), plays its trick, and puts it back; somebody little may come out of it.
+				var BUG = '<svg viewBox="0 0 100 100">';
+				var LITTLE = {
+					butterfly: BUG + P('M50 50 Q20 4 8 34 Q6 54 50 54 Q16 58 24 80 Q38 92 50 56 Q62 92 76 80 Q84 58 50 54 Q94 54 92 34 Q80 4 50 50 Z', '#b79cff') + E(26, 34, 7, 7, '#ffd35a') + E(74, 34, 7, 7, '#ffd35a') + L('M50 34 V72 M50 34 Q44 20 38 18 M50 34 Q56 20 62 18', '#3a1d10', 6) + '</svg>',
+					robin: BUG + P('M20 56 L2 66 L22 70 Z', '#8a5a34') + E(46, 58, 30, 25, '#a5703f') + E(56, 66, 20, 16, '#e8683a') + E(66, 36, 18, 17, '#a5703f') + P('M82 34 L96 39 L82 43 Z', '#ffb52e') + '<circle cx="70" cy="33" r="4.5" fill="#1d120b"/>' + L('M42 84 V94 M54 84 V94', '#3a1d10', 5) + '</svg>',
+					cardinal: BUG + P('M20 56 L0 70 L22 74 Z', '#b3261c') + E(46, 58, 30, 25, '#e2402f') + P('M50 34 L58 6 L80 24 Z', '#e2402f') + E(66, 36, 18, 17, '#e2402f') + P('M76 28 Q88 30 84 44 Q74 44 74 34 Z', '#3a1d10') + P('M84 32 L98 38 L84 43 Z', '#ffb52e') + '<circle cx="69" cy="32" r="4" fill="#1d120b"/>' + L('M42 84 V94 M54 84 V94', '#3a1d10', 5) + '</svg>',
+					mouse: BUG + L('M22 74 Q2 74 6 54 Q10 44 4 34', '#d99aa4', 5) + E(46, 68, 30, 22, '#b9b4c0') + E(60, 34, 14, 14, '#b9b4c0') + E(60, 34, 7, 7, '#f7b4c0') + E(72, 58, 20, 17, '#c6c2cc') + '<circle cx="78" cy="55" r="4" fill="#1d120b"/><circle cx="92" cy="61" r="5" fill="#f28a9c"/></svg>',
+					squirrel: BUG + P('M30 88 Q-4 70 8 34 Q18 8 40 18 Q26 30 34 50 Q40 66 42 86 Z', '#b5622c') + E(56, 68, 20, 24, '#c9743a') + E(64, 36, 19, 17, '#c9743a') + P('M54 22 L56 6 L66 18 Z', '#c9743a') + '<circle cx="71" cy="34" r="4.5" fill="#1d120b"/>' + E(76, 66, 9, 10, '#e0a868') + P('M66 60 Q76 48 87 60 Z', '#7a4520') + '</svg>',
+					bunny: BUG + P('M44 38 Q32 4 44 2 Q56 8 54 36 Z M62 36 Q66 2 78 6 Q84 16 70 40 Z', '#fff') + E(44, 70, 30, 22, '#fff') + E(62, 46, 19, 17, '#fff') + E(16, 66, 8, 8, '#fff') + '<circle cx="68" cy="43" r="4.5" fill="#1d120b"/><circle cx="80" cy="49" r="4" fill="#f28a9c"/></svg>',
+					frog: BUG + P('M14 82 Q0 60 24 58 Z M86 82 Q100 60 76 58 Z', '#5aa04a') + E(50, 62, 34, 25, '#74bf5c') + E(32, 34, 12, 12, '#74bf5c') + E(68, 34, 12, 12, '#74bf5c') + '<circle cx="33" cy="34" r="5" fill="#1d120b"/><circle cx="67" cy="34" r="5" fill="#1d120b"/>' + L('M30 62 Q50 78 70 62', '#3a1d10', 5) + '</svg>',
+					ladybug: BUG + E(50, 30, 16, 13, '#2a1a14') + E(50, 58, 32, 29, '#e2402f') + L('M50 30 V86', '#3a1d10', 5) + '<circle cx="35" cy="50" r="6"/><circle cx="65" cy="50" r="6"/><circle cx="38" cy="70" r="5"/><circle cx="62" cy="70" r="5"/></svg>',
+					chick: BUG + E(48, 62, 30, 26, '#ffd97a') + E(58, 36, 20, 19, '#ffd97a') + P('M76 34 L92 40 L76 46 Z', '#ffb52e') + '<circle cx="63" cy="33" r="4.500" fill="#1d120b"/>' + P('M30 58 Q42 52 50 62 Q40 74 30 58 Z', '#ffedb0') + L('M42 88 V96 M56 88 V96', '#c96a14', 6) + '</svg>',
+					corn: BUG + P('M50 90 C20 92 16 66 28 60 C4 50 16 20 38 28 C40 4 74 6 70 30 C96 26 98 58 76 62 C86 82 66 96 50 90 Z', '#fff8e0') + L('M40 46 Q50 38 58 48 M46 66 Q54 72 62 64', '#e8c878', 6) + E(50, 56, 7, 6, '#ffcf4a') + '</svg>',
+					heart: BUG + P('M50 88 C10 60 4 34 24 20 C38 12 50 24 50 34 C50 24 62 12 76 20 C96 34 90 60 50 88 Z', '#ff7a94') + L('M26 36 Q28 28 36 28', '#ffd0da', 6) + '</svg>',
+					letter: BUG + P('M8 22 H92 V80 H8 Z', '#fffaf0') + P('M8 22 L50 58 L92 22 Z', '#ffeacb') + '<path d="M50 70 C34 58 34 46 44 46 Q50 46 50 52 Q50 46 56 46 C66 46 66 58 50 70 Z" fill="#e2503c" stroke="#3a1d10" stroke-width="3"/></svg>',
+					pie: BUG + P('M14 52 H86 L74 82 H26 Z', '#b9c2cc') + P('M6 52 Q10 24 50 22 Q90 24 94 52 Q84 60 74 52 Q62 60 50 52 Q38 60 26 52 Q16 60 6 52 Z', '#e8b06a') + L('M36 36 L42 44 M50 32 V42 M64 36 L58 44', '#8a4a24', 5) + L('M36 14 Q30 8 36 0 M58 14 Q52 8 58 0', '#ffffff', 5) + '</svg>',
+					ball: BUG + E(50, 50, 40, 40, '#fff') + P('M50 50 Q30 26 36 13 Q62 4 78 22 Q70 42 50 50 Z', '#e2503c') + P('M50 50 Q76 50 88 60 Q80 88 56 90 Q44 72 50 50 Z', '#3f86c9') + P('M50 50 Q38 72 24 80 Q8 64 11 42 Q30 38 50 50 Z', '#ffcf4a') + '</svg>',
+					puff: '<svg viewBox="0 0 100 100"><path d="M26 78 C2 76 6 46 26 48 C28 22 62 18 68 42 C92 38 98 74 74 78 Z" fill="#fff" stroke="#b9b4c8" stroke-width="4"/></svg>',
+					beam: '<svg viewBox="0 0 100 100"><path d="M50 50 L-120 22 V78 Z M50 50 L220 22 V78 Z" fill="#fff3b0" opacity="0.75"/></svg>',
+					leaf: '<svg viewBox="0 0 40 40"><path d="M20 38 Q4 26 20 3 Q36 26 20 38 Z M20 38 V12" fill="#e8893a" stroke="#3a1d10" stroke-width="2.5"/></svg>',
+					flake: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#fff" stroke="#7f97d6" stroke-width="2.5"/></svg>'
+				};
+				// What each one does: [its own move, words, who or what comes out, how it goes].
+				var TRICKS = {
+					tree: ['shake', ['Rustle, rustle!'], ['squirrel', 'robin'], 'hop', 'leaf'], oak: ['shake', ['Rustle, rustle!'], ['robin', 'squirrel'], 'flyoff', ''],
+					pine: ['shake', ['Fwump!'], ['cardinal'], 'flyoff', 'flake'], cabin: ['hop', ['Who\'s there?', 'Cocoa\'s on!'], ['puff'], 'rise', ''],
+					cottage: ['hop', ['Who\'s there?', 'Come on in!'], ['puff'], 'rise', ''], barn: ['hop', ['Bawk bawk!', 'Neigh!'], ['chick'], 'hop', ''],
+					snowman: ['tip', ['Brrr!', 'Hello!', 'Careful, my hat!'], ['heart'], 'rise', 'flake'], fence: ['shake', ['Tweet!'], ['robin', 'cardinal'], 'flyoff', ''],
+					hay: ['hop', ['Squeak!'], ['mouse'], 'run', ''], cow: ['hop', ['Moo!', 'Moooo!', 'That tickles!'], ['heart'], 'rise', ''],
+					corn: ['shake', ['Pop! Pop! Pop!'], ['corn'], 'pop', ''], flower: ['spin', ['Flutter, flutter!'], ['butterfly'], 'flutter', ''],
+					pumpkin: ['hop', ['Pie!', 'Still warm!'], ['pie'], 'rise', ''], boat: ['rock', ['Toot toot!', 'Ahoy!'], ['heart'], 'rise', ''],
+					light: ['hop', ['All\'s well!', 'This way home!'], ['beam'], 'sweep', ''], shade: ['spin', ['Catch!'], ['ball'], 'hop', ''],
+					castle: ['shake', ['Who goes there?'], ['ladybug', 'frog'], 'hop', ''], crab: ['side', ['Snip, snip!', 'Click clack!'], ['heart'], 'rise', ''],
+					grass: ['shake', ['Ribbit!'], ['frog'], 'hop', ''], rock: ['hop', ['Peekaboo!'], ['ladybug', 'mouse'], 'run', ''],
+					sign: ['whirl', ['That way! No, that way!', 'Wheee!'], [], '', ''], post: ['shake', ['A letter for you!', 'You\'ve got mail!'], ['letter'], 'rise', '']
+				};
+				var MOVES = {
+					hop: ['none', 'scale(1.12,0.82)', 'translateY(-34%) scale(0.95,1.08)', 'scale(1.1,0.88)', 'none'], shake: ['none', 'rotate(-9deg)', 'rotate(9deg)', 'rotate(-6deg)', 'rotate(4deg)', 'none'],
+					tip: ['none', 'rotate(-14deg)', 'rotate(12deg) translateY(-6%)', 'rotate(-5deg)', 'none'], rock: ['none', 'rotate(-12deg)', 'rotate(12deg)', 'rotate(-10deg)', 'rotate(7deg)', 'none'],
+					spin: ['none', 'scale(1.1) rotate(180deg)', 'rotate(360deg)'], whirl: ['none', 'scale(-1,1)', 'scale(1,1)', 'scale(-1,1)', 'scale(1,1)', 'scale(-1,1)', 'none'],
+					side: ['none', 'translateX(60%) rotate(6deg)', 'translateX(60%) rotate(-6deg)', 'translateX(-50%) rotate(6deg)', 'translateX(-50%) rotate(-6deg)', 'none']
+				};
+				var GOES = {
+					hop: function (s) { return [['translate(0,0) scale(0.2)', 1], ['translate(' + 7 * s + 'vmin,-16vmin) scale(1)', 1], ['translate(' + 12 * s + 'vmin,2vmin)', 1], ['translate(' + 18 * s + 'vmin,-8vmin)', 1], ['translate(' + 24 * s + 'vmin,2vmin)', 0]]; },
+					run: function (s) { return [['translate(0,3vmin) scale(0.2)', 1], ['translate(' + 5 * s + 'vmin,3vmin)', 1], ['translate(' + 14 * s + 'vmin,1vmin)', 1], ['translate(' + 25 * s + 'vmin,3vmin)', 1], ['translate(' + 40 * s + 'vmin,2vmin)', 0]]; },
+					rise: function (s) { return [['translate(0,-4vmin) scale(0.2)', 1], ['translate(' + 2 * s + 'vmin,-15vmin) scale(1.1)', 1], ['translate(' + -2 * s + 'vmin,-20vmin)', 1], ['translate(' + 2 * s + 'vmin,-27vmin)', 0]]; },
+					flyoff: function (s) { return [['translate(0,-6vmin) scale(0.3)', 1], ['translate(' + 6 * s + 'vmin,-16vmin) rotate(' + -8 * s + 'deg)', 1], ['translate(' + 22 * s + 'vmin,-24vmin) rotate(' + 6 * s + 'deg)', 1], ['translate(' + 60 * s + 'vmin,-52vmin) rotate(' + -12 * s + 'deg)', 0]]; },
+					flutter: function (s) { return [['translate(0,-6vmin) scale(0.2)', 1], ['translate(' + 6 * s + 'vmin,-15vmin) scale(0.4,1)', 1], ['translate(' + -3 * s + 'vmin,-22vmin) scale(1,1)', 1], ['translate(' + 9 * s + 'vmin,-28vmin) scale(0.4,1)', 1], ['translate(' + 3 * s + 'vmin,-36vmin) scale(1,1)', 1], ['translate(' + 16 * s + 'vmin,-48vmin) scale(0.5,1)', 0]]; },
+					sweep: function () { return [['translateY(-9vmin) rotate(-24deg) scale(0.4)', 0], ['translateY(-9vmin) rotate(-10deg)', 1], ['translateY(-9vmin) rotate(20deg)', 1], ['translateY(-9vmin) rotate(-14deg)', 0]]; }
+				};
+				function frames(list) { return list.map(function (f) { return typeof f === 'string' ? { transform: f } : { transform: f[0], opacity: f[1] }; }); }
+				function shower(html, x, y, n, wide) { for (var i = 0; i < n; i++) { var dx = Math.random() * 26 - 13, turn = Math.random() * 400 - 200; fly(html, x, y, wide, [{ transform: 'translate(' + dx + 'vmin,-6vmin)', opacity: 1 }, { transform: 'translate(' + (dx + 4) + 'vmin,3vmin) rotate(' + turn + 'deg)', opacity: 1, offset: 0.7 }, { transform: 'translate(' + dx + 'vmin,9vmin) rotate(' + turn + 'deg)', opacity: 0 }], 1100 + Math.random() * 700); } }
+				// A soft note for every touch, up and down a scale with no sour ones: five things poked are a tune.
+				var tones = null, step = 0, SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+				function note(which) {
+					try {
+						tones = tones || new (window.AudioContext || window.webkitAudioContext)();
+						if (tones.state === 'suspended') { tones.resume().catch(function () { }); }
+						var o = tones.createOscillator(), h = tones.createOscillator(), g = tones.createGain(), t = tones.currentTime + 0.01, f = SCALE[(which + SCALE.length * 9) % SCALE.length];
+						o.type = 'sine'; h.type = 'triangle'; o.frequency.value = f; h.frequency.value = f * 2.002;
+						g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+						var soft = tones.createGain(); soft.gain.value = 0.18;
+						o.connect(g); h.connect(soft); soft.connect(g); g.connect(tones.destination); o.start(t); h.start(t); o.stop(t + 0.75); h.stop(t + 0.75);
+					} catch (err) { }
+				}
+				function trick(kind, x, top, wide, shown) { // `x`, `top`: the middle of its top edge.
+					var it = TRICKS[kind], s = x > innerWidth / 2 ? -1 : 1, seen = Number(shown.dataset.n || 0), out = it[2].length ? it[2][seen % it[2].length] : '';
+					shown.dataset.n = seen + 1;
+					say(it[1][seen % it[1].length], x, top);
+					if (it[4]) { shower(LITTLE[it[4]], x, top + wide * 0.3, 8, it[4] === 'leaf' ? 3.6 : 2.4); }
+					if (it[3] === 'pop') { for (var i = 0; i < 7; i++) { var dx = (i - 3) * 6; fly(LITTLE.corn, x, top + 20, 5, frames([['scale(0.2)', 1], ['translate(' + dx * 0.6 + 'vmin,' + -(12 + Math.random() * 14) + 'vmin) rotate(' + dx * 9 + 'deg)', 1], ['translate(' + dx + 'vmin,8vmin) rotate(' + dx * 16 + 'deg)', 0]]), 900 + i * 90); } }
+					else if (out) { fly(LITTLE[out], x, top + wide * (it[3] === 'run' ? 0.8 : 0.35), out === 'beam' ? 26 : 10, frames(GOES[it[3]](s)), it[3] === 'sweep' ? 1900 : 2100, 'z-index:4;'); }
+				}
+				function touchThing(x, y) {
+					var near = [[0, 0], [0, -16], [-16, 0], [16, 0], [0, 16], [-12, -12], [12, -12]], g = null;
+					for (var i = 0; i < near.length && !g; i++) {
+						var stack = document.elementsFromPoint(x + near[i][0], y + near[i][1]);
+						for (var j = 0; j < stack.length; j++) {
+							if (stack[j].classList.contains('hill')) { break; }
+							g = stack[j].closest ? stack[j].closest('[data-t]') : null;
+							if (g) { break; }
+						}
+					}
+					if (!g || !TRICKS[g.dataset.t]) { return false; }
+					var r = g.getBoundingClientRect(), b = g.getBBox(), unit = Math.min(innerWidth, innerHeight) / 100;
+					if (g.dataset.busy !== '1' && box.animate) {
+						var one = document.createElement('div'), pad = 6, grow = r.width / Math.max(1, b.width), wide = (b.width + pad * 2) * grow, high = (b.height + pad * 2) * grow;
+						one.className = 'bit'; one.style.cssText = 'left:' + (r.left - pad * grow) + 'px;top:' + (r.top - pad * grow) + 'px;width:' + wide + 'px;height:' + high + 'px;transform-origin:50% 96%;z-index:0;';
+						one.innerHTML = '<svg viewBox="' + (b.x - pad) + ' ' + (b.y - pad) + ' ' + (b.width + pad * 2) + ' ' + (b.height + pad * 2) + '">' + g.innerHTML + '</svg>';
+						// (Before whatever's in front of it: a tree on the hill stays behind the path.)
+						var band = g.closest('.band'); band.parentNode.insertBefore(one, band.nextSibling);
+						g.dataset.busy = '1'; g.style.opacity = 0;
+						one.animate(frames(MOVES[TRICKS[g.dataset.t][0]]), { duration: 640, easing: 'ease-in-out' }).onfinish = function () { one.remove(); g.style.opacity = ''; g.dataset.busy = ''; };
+					}
+					trick(g.dataset.t, r.left + r.width / 2, r.top, r.width, g);
+					return true;
+				}
+				// Drag a finger: stars in the sky, and prints of the season on the ground.
+				var held = null, STAR = '<svg viewBox="0 0 40 40"><path d="M20 2 L25 15 L38 20 L25 25 L20 38 L15 25 L2 20 L15 15 Z" fill="#fff3b0" stroke="#e8a83a" stroke-width="1.5"/></svg>', HEART = LITTLE.heart;
+				function trail(x, y) {
+					var high = y < innerHeight * 0.56, look = box.className;
+					fly(high ? STAR : look.indexOf('snow') >= 0 ? LITTLE.flake : look.indexOf('water') >= 0 ? STAR : look.indexOf('wood') >= 0 ? LITTLE.leaf : HEART, x, y, 3.4 + Math.random() * 2, [{ transform: 'scale(0.2)', opacity: 1 }, { transform: 'scale(1.1) rotate(40deg)', opacity: 1, offset: 0.25 }, { transform: 'translateY(4vmin) scale(0.5) rotate(120deg)', opacity: 0 }], 1100);
+				}
+				box.addEventListener('pointermove', function (e) {
+					if (!held || held.id !== e.pointerId) { return; }
+					if (Math.hypot(e.clientX - held.x, e.clientY - held.y) < 22) { return; }
+					held.x = e.clientX; held.y = e.clientY; held.n++; trail(held.x, held.y);
+					if (held.n % 3 === 1) { note(Math.round((1 - held.y / innerHeight) * (SCALE.length - 1))); } // (High up is a high note.)
+				});
+				['pointerup', 'pointercancel'].forEach(function (kind) { box.addEventListener(kind, function () { held = null; }); });
+				// Who's behind the hill when you pull the picture: four of them, others each time.
+				function hiders() {
+					var pull = part('.pull'), who = ['bunny', 'squirrel', 'mouse', 'frog', 'chick', 'robin', 'cardinal'].sort(function () { return Math.random() - 0.5; });
+					box.querySelectorAll('.hider div').forEach(function (n, i) { n.innerHTML = LITTLE[who[i]]; });
+					pull.scrollLeft = (pull.scrollWidth - pull.clientWidth) / 2;
+				}
+				part('.face').innerHTML = '<svg viewBox="0 0 100 100">' + L('M24 40 Q32 32 40 40 M60 40 Q68 32 76 40', '#3a1d10', 6) + L('M30 58 Q50 80 70 58', '#3a1d10', 6) + '<circle cx="20" cy="56" r="8" fill="#ffa28a" opacity="0.7"/><circle cx="80" cy="56" r="8" fill="#ffa28a" opacity="0.7"/></svg>';
+				hiders();
 				function peeks(next, soon) { // Somebody else, somewhere else.
 					var hill = part('.peek'), up = part('.peek div');
 					who = next; up.innerHTML = PEEKERS[who][1];
@@ -588,7 +749,9 @@ html { background: #7d6bb0; }
 				}
 				box.addEventListener('pointerdown', function (e) {
 					var x = e.clientX, y = e.clientY, up = part('.peek div'), r = up.getBoundingClientRect(), hill = part('.peek').getBoundingClientRect(), k;
-					e.preventDefault();
+					e.preventDefault(); // (Or the touch takes the keys away from the game, which then thinks you've left and arrives paused. It doesn't stop a pull.)
+					if (performance.now() - e.timeStamp > 1500) { return; } // (From while the page was asleep: too late to answer.)
+					held = { id: e.pointerId, x: x, y: y, n: 0 }; note([0, 2, 4, 3, 5, 4, 2, 1][step++ % 8]);
 					if (navigator.vibrate) { try { navigator.vibrate(12); } catch (err) { } }
 					if (!box.classList.contains('water') && r.top < hill.bottom - 12 && x > r.left - 8 && x < r.right + 8 && y > r.top - 8 && y < hill.bottom + 8) {
 						var it = PEEKERS[who], mid = r.left + r.width / 2;
@@ -604,6 +767,7 @@ html { background: #7d6bb0; }
 						return;
 					}
 					if (inside(part('.walker'), x, y, 0)) { jump(part('.walker'), 13, -9); say(['Gobble!', 'Gobble gobble!', 'Wheee!', 'Are we there yet?'][Math.floor(Math.random() * 4)], x, part('.walker').getBoundingClientRect().top); return; }
+					for (k = 0; k < crumbs.length; k++) { if (inside(crumbs[k].el, x, y, 7) && Number(getComputedStyle(crumbs[k].el).opacity) > 0.5) { jump(crumbs[k].el.firstChild, 12, 30); say(['That one\'s mine!', 'Save me some!', 'Yum!'][k % 3], x, y - 16); return; } }
 					var chicks = box.querySelectorAll('.poult');
 					for (k = 0; k < chicks.length; k++) { if (inside(chicks[k], x, y, 6)) { jump(chicks[k], 11, 14); say(['Peep!', 'Cheep!', 'Again!'][k % 3], x, y - 20); return; } }
 					if (inside(part('.orb'), x, y, 10)) {
@@ -613,14 +777,16 @@ html { background: #7d6bb0; }
 						return;
 					}
 					if (inside(part('.birds'), x, y, 14)) { jump(part('.birds svg'), 24, -14); say('Caw!', x, y); return; }
-					if (inside(part('.goal'), x, y, 0)) { jump(part('.goal svg'), 3, 2); say(['Nearly home!', 'Knock, knock!', 'Come on in!'][Math.floor(Math.random() * 3)], x, y); spill(x, y); return; }
+					if (inside(part('.goal'), x, y, 0)) { var door = part('.goal').getBoundingClientRect(); jump(part('.goal svg'), 3, 2); trick(GOAL[(box.className.match(/wood|snow|water|farm|nest/) || ['wood'])[0]], door.left + door.width / 2, door.top + door.height * 0.12, door.width * 0.6, part('.goal')); return; }
+					if (touchThing(x, y)) { return; }
 					spill(x, y);
 				});
+				box.addEventListener('mousedown', function (e) { e.preventDefault(); });
 				window.ggStarting = function () { begin('start', 2.6); };
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
 				window.ggLoading = function (text, look, lines, hi, work) {
 					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
-					bops = 0; peeks(Math.random() < 0.7 ? 0 : 1 + Math.floor(Math.random() * 3), false);
+					bops = 0; held = null; hiders(); box.querySelectorAll('.bit').forEach(function (n) { n.remove(); }); peeks(Math.random() < 0.7 ? 0 : 1 + Math.floor(Math.random() * 3), false);
 					box.className = 'between ' + look; sky(true); draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
 				};
 				window.ggLoaded = function () {
@@ -659,7 +825,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-7e78ec8-1225.0557.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-5626c9a-1225.0652.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -859,9 +1025,9 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-7e78ec8-1225.0557.js"></script>
+		<script src="gg-5626c9a-1225.0652.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-7e78ec8-1225.0557.pck":42512244,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-7e78ec8-1225.0557.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-5626c9a-1225.0652.pck":43398748,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-5626c9a-1225.0652.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
