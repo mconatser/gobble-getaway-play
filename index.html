@@ -321,8 +321,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-5626c9a-1225.0652.icon.png" />
-<link rel="apple-touch-icon" href="gg-5626c9a-1225.0652.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-83a381b-1225.0710.icon.png" />
+<link rel="apple-touch-icon" href="gg-83a381b-1225.0710.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -482,19 +482,24 @@ html { background: #7d6bb0; }
 				// (Round the neck, and moving as the head does, so it goes where the neck goes, but over the body. Mark, Dec 24: it sat down on her chest.)
 				var SCARF = P('M152 92 Q132 82 112 92 L114 110 Q133 101 150 108 Z', '#3f9650') + L('M121 90 L123 104', '#fff3d6', 5) + P('M150 80 Q170 95 193 86 Q197 96 191 106 Q168 115 145 99 Q144 88 150 80 Z', '#4fae5f') + L('M163 91 L159 105 M180 92 L180 107', '#fff3d6', 5) + P('M146 88 Q157 84 159 94 Q160 105 150 107 Q141 103 146 88 Z', '#4fae5f');
 				var GOAL = { wood: 'oak', snow: 'cabin', water: 'light', farm: 'barn', nest: 'cottage' };
+				// Whose turkey is it? The game says what yours is wearing (Game._send_look), and it's kept for next time.
+				var mine = {};
+				try { mine = JSON.parse(window.ggKept('gg:look')) || {}; } catch (e) { }
+				window.ggLook = function (text) { try { mine = JSON.parse(text) || {}; window.ggKeep('gg:look', text); } catch (e) { } };
+				function scarfOf() { var c = mine.scarf || []; return c.length ? SCARF.replace(/#3f9650/g, c[0]).replace(/#4fae5f/g, c[0]).replace(/#fff3d6/g, c[1] || c[0]) : SCARF; }
 				function draw(look, xmas) {
 					part('.goal').innerHTML = '<svg viewBox="-90 -178 180 190">' + at(0, 6, 1.12, A[GOAL[look] || 'oak'] + (GOAL[look] === 'oak' || !GOAL[look] ? at(-62, 4, 0.72, A.sign) : '')) + '</svg>';
 					var k = LOOKS[look] || LOOKS.wood, sea = look === 'water';
 					part('.far').innerHTML = hills(520, 150, 70, k[0], ['', '']);
 					part('.mid').innerHTML = hills(420, 205, sea ? 0 : 34, k[1], [sea ? row(k[3], 214, 1.05) : '', sea ? L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (60 + i * 200) + ' ' + (236 + (i % 3) * 22) + ' q15 -10 30 0 t30 0'; }).join(' '), '#bfe8f7', 5) : row(k[3], 212, 1.05, 24)]);
 					part('.low').innerHTML = hills(220, 64, 8, k[2], [row(k[4], 63, 0.86), L([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (i) { return 'M' + (70 + i * 200) + ' ' + (128 + (i % 3) * 26) + ' h' + (22 + (i % 4) * 12); }).join(' '), look === 'snow' ? '#d3e0f5' : 'rgba(58,29,16,0.22)', 7)]);
-					var fan = [[-112, '#e2503c'], [-20, '#e2503c'], [-92, '#f58a2a'], [-42, '#f58a2a'], [-67, '#ffcf4a']].map(function (f) { return E(0, 0, 44, 15, f[1], 'translate(82 118) rotate(' + (f[0] - 32) + ') translate(52 0)'); }).join('');
-					var hat = xmas ? P('M146 40 Q150 4 190 8 Q214 14 216 40 Q204 28 196 30 L200 46 Z', '#e2503c') + E(217, 44, 8, 8, '#fff') + P('M140 48 Q172 26 204 42 L206 54 Q172 40 144 60 Z', '#fff')
+					var fan = [[-112, '#e2503c'], [-20, '#e2503c'], [-92, '#f58a2a'], [-42, '#f58a2a'], [-67, '#ffcf4a']].map(function (f, i) { var c = (mine.tail || [])[[0, 4, 1, 3, 2][i]], turn = 'translate(82 118) rotate(' + (f[0] - 32) + ') translate(52 0)'; return E(0, 0, 44, 15, c ? c[0] : f[1], turn) + (c ? '<path d="M26 -12 Q44 -8 44 0 Q44 8 26 12 Q32 0 26 -12 Z" fill="' + c[1] + '" transform="' + turn + '"/>' : ''); }).join('');
+					var hat = mine.hat ? '<image x="100" y="-55" width="152" height="152" href="' + mine.hat + '"/>' : xmas ? P('M146 40 Q150 4 190 8 Q214 14 216 40 Q204 28 196 30 L200 46 Z', '#e2503c') + E(217, 44, 8, 8, '#fff') + P('M140 48 Q172 26 204 42 L206 54 Q172 40 144 60 Z', '#fff')
 						: look === 'farm' || sea ? P('M154 36 Q156 10 178 12 Q198 14 198 38 Z', '#ffd98a') + P('M128 42 Q174 26 220 44 Q174 54 128 42 Z', '#ffe3a3') + L('M156 32 Q176 26 197 34', '#e2503c', 7) : '';
 					part('.walker').innerHTML = '<div class="leg">' + legs(104, 154, 44, 9) + '</div>'
 						+ '<div class="bob"><div class="tail" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + fan + '</svg></div>'
 						+ '<div class="head" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + P('M128 128 Q150 104 152 66 L192 72 Q190 124 160 150 Z', '#6f9ae8') + E(176, 62, 27, 25, '#86adf5') + P('M196 56 L228 66 L196 76 Z', '#ffb52e') + P('M192 74 Q206 94 194 108 Q180 98 184 76 Z', '#e2503c') + E(184, 54, 11, 12, '#fff') + '<circle cx="188" cy="55" r="5.5" fill="#1d120b"/><circle cx="190" cy="52.500" r="1.8" fill="#fff"/>' + E(168, 76, 6, 3.5, '#f7a9b8').replace(/ stroke="#3a1d10" stroke-width="5"/, '') + hat + '</svg></div>'
-						+ '<svg style="position:absolute;inset:0" viewBox="0 0 240 220">' + E(112, 122, 56, 45, '#a5622f') + L('M126 156 Q152 150 160 124', '#c98a4a', 7) + P('M72 112 Q104 90 134 116 Q124 148 92 146 Q100 138 84 136 Q90 128 74 126 Q80 118 72 112 Z', '#7a4520') + '</svg>' + (look === 'snow' ? '<div class="head" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + SCARF + '</svg></div>' : '') + '</div>'
+						+ '<svg style="position:absolute;inset:0" viewBox="0 0 240 220">' + E(112, 122, 56, 45, '#a5622f') + L('M126 156 Q152 150 160 124', '#c98a4a', 7) + P('M72 112 Q104 90 134 116 Q124 148 92 146 Q100 138 84 136 Q90 128 74 126 Q80 118 72 112 Z', '#7a4520') + '</svg>' + (look === 'snow' || (mine.scarf || []).length ? '<div class="head" style="position:absolute;inset:0"><svg viewBox="0 0 240 220">' + scarfOf() + '</svg></div>' : '') + '</div>'
 						+ '<div class="leg b">' + legs(124, 156, 44, 9) + '</div>';
 					box.querySelectorAll('.poult').forEach(function (n) { n.remove(); });
 					['#ffd97a', '#e8b27a', '#fff0cf'].forEach(function (c, i) {
@@ -825,7 +830,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-5626c9a-1225.0652.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-83a381b-1225.0710.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -1025,9 +1030,9 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-5626c9a-1225.0652.js"></script>
+		<script src="gg-83a381b-1225.0710.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-5626c9a-1225.0652.pck":43398748,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-5626c9a-1225.0652.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-83a381b-1225.0710.pck":43808304,"gg-engine-c91d71625bc4.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-83a381b-1225.0710.pck"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
