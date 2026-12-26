@@ -251,7 +251,7 @@ html { background: #7d6bb0; }
 @keyframes gg-peek { 0%, 8%, 62%, 100% { transform: translateY(102%); } 14%, 22% { transform: translateY(42%); } 28% { transform: translate(3%, 6%); } 36% { transform: translate(-6%, 6%) rotate(-5deg); } 48% { transform: translate(6%, 6%) rotate(5deg); } 54% { transform: translateY(102%); } }
 #gg-load .birds { position: absolute; left: -16vmin; top: 42%; width: 15vmin; height: 8vmin; will-change: transform; animation: gg-fly 21s linear infinite; }
 @keyframes gg-fly { to { transform: translate(calc(100vw + 34vmin), -9vmin); } }
-#gg-load .flakes { display: none; position: absolute; inset: -100% 0 0 0; will-change: transform; animation: gg-fall 9s linear infinite;
+#gg-load .flakes { display: none; position: absolute; inset: -540px 0 0 0; will-change: transform; animation: gg-fall 9s linear infinite;
 	background-image: radial-gradient(#fff 2.2px, transparent 2.8px), radial-gradient(#fff 1.3px, transparent 1.8px); background-size: 90px 90px, 60px 60px; background-position: 0 0, 30px 20px; opacity: 0.85; }
 #gg-load.water .peek { display: none; }
 #gg-load.flurry .flakes { display: block; }
@@ -321,8 +321,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-921ac4a-1226.1054.icon.png" />
-<link rel="apple-touch-icon" href="gg-921ac4a-1226.1054.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-26eaddc-1226.1729.icon.png" />
+<link rel="apple-touch-icon" href="gg-26eaddc-1226.1729.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -364,7 +364,7 @@ html { background: #7d6bb0; }
 			// it only just did.
 			document.addEventListener('webglcontextlost', function () {
 				var doing = window.ggKept('gg:open').split('|')[0], before = Number(window.ggKept('gg:lost')) || 0;
-				wrong('graphics lost: ' + window.ggKept('gg:open'));
+				wrong('graphics lost: ' + window.ggKept('gg:open') + (window.ggSlept ? window.ggSlept() : ''));
 				window.ggKeep('gg:open', '');
 				if (Date.now() - before < 60000) { return; }
 				doing = doing || window.ggKept('gg:was').split('|')[0];
@@ -402,6 +402,27 @@ html { background: #7d6bb0; }
 						});
 					};
 				});
+				// (Dec 26; Matthew: "the loading screens all seem to be lagging".) What a wait is made of, for the
+				// play log (Health.load_seen): shaders put together, the time spent waiting on them (on Windows
+				// nothing on the screen can move meanwhile), and the longest this page couldn't do anything.
+				var meter = { links: 0, waited: 0, worst: 0, stuck: 0 }, last = 0, on = false, awake = Date.now(), slept = 0;
+				try {
+					var gl = WebGL2RenderingContext.prototype, link = gl.linkProgram, ask = gl.getProgramParameter;
+					gl.linkProgram = function (p) { meter.links++; return link.call(this, p); };
+					gl.getProgramParameter = function (p, what) { var a = performance.now(), r = ask.call(this, p, what), t = performance.now() - a; meter.waited += t; meter.worst = Math.max(meter.worst, t); return r; };
+				} catch (e) {}
+				function tick(t) { if (!on) { return; } if (last && !document.hidden) { meter.stuck = Math.max(meter.stuck, t - last); } last = document.hidden ? 0 : t; requestAnimationFrame(tick); }
+				window.ggMeter = function (start) {
+					if (on && last) { meter.stuck = Math.max(meter.stuck, performance.now() - last); }
+					var got = [Math.round(meter.links), Math.round(meter.waited), Math.round(meter.worst), Math.round(meter.stuck)].join('|');
+					if (start && on) { return got; }
+					meter = { links: 0, waited: 0, worst: 0, stuck: 0 }; last = 0; on = !!start;
+					if (on) { requestAnimationFrame(tick); }
+					return got;
+				};
+				// Was the computer asleep just before (a laptop's lid shut)? That takes the graphics away too.
+				setInterval(function () { var n = Date.now(); if (n - awake > 60000) { slept = n; } awake = n; }, 5000);
+				window.ggSlept = function () { var n = Date.now(); return document.hidden ? ' hidden' : n - awake > 60000 || n - slept < 60000 ? ' after sleep' : ' awake'; };
 				window.ggHeap = function () { return memory ? Math.round(memory.buffer.byteLength / 1048576) : 0; };
 			}());
 		</script>
@@ -545,7 +566,7 @@ html { background: #7d6bb0; }
 				var plate = document.getElementById('gg-sky');
 				function sky(on) { // (What shows past the edge if the phone's turned while it's busy.)
 					var c = getComputedStyle(box), top = c.getPropertyValue('--sky').trim(), low = c.getPropertyValue('--sky2').trim();
-					plate.style.display = on ? 'block' : 'none';
+					plate.style.display = on && navigator.maxTouchPoints > 0 ? 'block' : 'none'; // (A computer's never turned: one big layer fewer.)
 					plate.style.background = 'linear-gradient(' + top + ',' + low + ')';
 					document.documentElement.style.background = top;
 				}
@@ -813,14 +834,15 @@ html { background: #7d6bb0; }
 				window.ggStarting = function () { begin('start', 2.6); };
 				// Between places: where to, a look ("snow", "farm"... and "flurry" for snowfall) and a line to read.
 				window.ggLoading = function (text, look, lines, hi, work) {
-					clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
+					window.ggMeter(true); clearTimeout(hide); where.textContent = text; hello.textContent = hi || 'On our way';
 					bops = 0; held = null; hiders(); box.querySelectorAll('.bit').forEach(function (n) { n.remove(); }); peeks(Math.random() < 0.7 ? 0 : 1 + Math.floor(Math.random() * 3), false);
 					box.className = 'between ' + look; sky(true); draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
 				};
 				window.ggLoaded = function () {
-					var left = finish();
+					var took = startedAt ? Math.round(performance.now() - startedAt) : 0, seen = took ? took + '|' + window.ggMeter(false) : '', left = finish();
 					clearTimeout(hide); clearTimeout(window.ggBoot);
 					hide = setTimeout(function () { box.classList.add('gone'); sky(false); hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker', '.goal'].forEach(function (n) { part(n).innerHTML = ''; }); }, 620); }, Math.max(0, left - 120)); // (Emptied: its layers give their memory back.)
+					return seen;
 				};
 				// (Dec 23, Mark: "when I switch back and forth between you and the game it's
 				// like it has to completely reload".) A phone that's short of memory throws
@@ -853,7 +875,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-921ac4a-1226.1054.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-26eaddc-1226.1729.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -1053,9 +1075,9 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-921ac4a-1226.1054.js"></script>
+		<script src="gg-26eaddc-1226.1729.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-921ac4a-1226.1054.pck":7790152,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-698c65a63fb6.pck":1660284,"gg-art-coloring-10d851abdebc.pck":5999916,"gg-art-icons0-35c2e47a344b.pck":1186796,"gg-art-icons1-4675e1dac254.pck":984356,"gg-art-icons2-0ccce746dce1.pck":1147540,"gg-art-icons3-40d4445f0324.pck":1318180,"gg-art-icons4-3fba2a929e2d.pck":1051316,"gg-art-icons5-f68025600c6a.pck":1156104,"gg-art-icons6-4a9fc3e03f2f.pck":1821976,"gg-art-icons7-dcbd9489bedc.pck":1237388,"gg-art-icons8-1c2e6a5e2985.pck":1781272,"gg-art-images0-8b98902afb75.pck":1182896,"gg-art-images1-0a100a1bbde9.pck":1159184,"gg-art-images10-8f1fede6b0c1.pck":1018092,"gg-art-images11-68f6c3fb165a.pck":1568128,"gg-art-images12-e15b1edd392b.pck":742468,"gg-art-images2-02012e5a7fb8.pck":2099724,"gg-art-images3-691a321c8a00.pck":1140132,"gg-art-images4-41f4ab338432.pck":709040,"gg-art-images5-73ee1fe99b93.pck":1085136,"gg-art-images6-66ceb2323a7c.pck":1269356,"gg-art-images7-0cd18d33217d.pck":2032060,"gg-art-images8-2a659deb1f36.pck":1379812,"gg-art-images9-6d77ef23e4c0.pck":1079016},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-921ac4a-1226.1054.pck","artPacks":["gg-art-audio-698c65a63fb6.pck","gg-art-coloring-10d851abdebc.pck","gg-art-icons0-35c2e47a344b.pck","gg-art-icons1-4675e1dac254.pck","gg-art-icons2-0ccce746dce1.pck","gg-art-icons3-40d4445f0324.pck","gg-art-icons4-3fba2a929e2d.pck","gg-art-icons5-f68025600c6a.pck","gg-art-icons6-4a9fc3e03f2f.pck","gg-art-icons7-dcbd9489bedc.pck","gg-art-icons8-1c2e6a5e2985.pck","gg-art-images0-8b98902afb75.pck","gg-art-images1-0a100a1bbde9.pck","gg-art-images10-8f1fede6b0c1.pck","gg-art-images11-68f6c3fb165a.pck","gg-art-images12-e15b1edd392b.pck","gg-art-images2-02012e5a7fb8.pck","gg-art-images3-691a321c8a00.pck","gg-art-images4-41f4ab338432.pck","gg-art-images5-73ee1fe99b93.pck","gg-art-images6-66ceb2323a7c.pck","gg-art-images7-0cd18d33217d.pck","gg-art-images8-2a659deb1f36.pck","gg-art-images9-6d77ef23e4c0.pck"]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-26eaddc-1226.1729.pck":7792840,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-698c65a63fb6.pck":1660284,"gg-art-coloring-10d851abdebc.pck":5999916,"gg-art-icons0-35c2e47a344b.pck":1186796,"gg-art-icons1-4675e1dac254.pck":984356,"gg-art-icons2-0ccce746dce1.pck":1147540,"gg-art-icons3-40d4445f0324.pck":1318180,"gg-art-icons4-3fba2a929e2d.pck":1051316,"gg-art-icons5-f68025600c6a.pck":1156104,"gg-art-icons6-4a9fc3e03f2f.pck":1821976,"gg-art-icons7-dcbd9489bedc.pck":1237388,"gg-art-icons8-1c2e6a5e2985.pck":1781272,"gg-art-images0-8b98902afb75.pck":1182896,"gg-art-images1-0a100a1bbde9.pck":1159184,"gg-art-images10-8f1fede6b0c1.pck":1018092,"gg-art-images11-68f6c3fb165a.pck":1568128,"gg-art-images12-e15b1edd392b.pck":742468,"gg-art-images2-02012e5a7fb8.pck":2099724,"gg-art-images3-691a321c8a00.pck":1140132,"gg-art-images4-41f4ab338432.pck":709040,"gg-art-images5-73ee1fe99b93.pck":1085136,"gg-art-images6-66ceb2323a7c.pck":1269356,"gg-art-images7-0cd18d33217d.pck":2032060,"gg-art-images8-2a659deb1f36.pck":1379812,"gg-art-images9-6d77ef23e4c0.pck":1079016},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-26eaddc-1226.1729.pck","artPacks":["gg-art-audio-698c65a63fb6.pck","gg-art-coloring-10d851abdebc.pck","gg-art-icons0-35c2e47a344b.pck","gg-art-icons1-4675e1dac254.pck","gg-art-icons2-0ccce746dce1.pck","gg-art-icons3-40d4445f0324.pck","gg-art-icons4-3fba2a929e2d.pck","gg-art-icons5-f68025600c6a.pck","gg-art-icons6-4a9fc3e03f2f.pck","gg-art-icons7-dcbd9489bedc.pck","gg-art-icons8-1c2e6a5e2985.pck","gg-art-images0-8b98902afb75.pck","gg-art-images1-0a100a1bbde9.pck","gg-art-images10-8f1fede6b0c1.pck","gg-art-images11-68f6c3fb165a.pck","gg-art-images12-e15b1edd392b.pck","gg-art-images2-02012e5a7fb8.pck","gg-art-images3-691a321c8a00.pck","gg-art-images4-41f4ab338432.pck","gg-art-images5-73ee1fe99b93.pck","gg-art-images6-66ceb2323a7c.pck","gg-art-images7-0cd18d33217d.pck","gg-art-images8-2a659deb1f36.pck","gg-art-images9-6d77ef23e4c0.pck"]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
