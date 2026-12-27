@@ -321,8 +321,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-156696c-1227.0243.icon.png" />
-<link rel="apple-touch-icon" href="gg-156696c-1227.0243.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-9e49d97-1227.0906.icon.png" />
+<link rel="apple-touch-icon" href="gg-9e49d97-1227.0906.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -416,6 +416,22 @@ html { background: #7d6bb0; }
 				try {
 					var gl = WebGL2RenderingContext.prototype, link = gl.linkProgram, ask = gl.getProgramParameter;
 					gl.linkProgram = function (p) { meter.links++; return link.call(this, p); };
+					// (Dec 27, Sarah's phone: 71 s for the Nest, 129 shaders.) For every material the engine first builds four shaders with its
+					// own standard settings, then the ones it really draws with; the four are never drawn, since a drawn one always
+					// says something about lightmaps (Godot 4.7.2, rasterizer_scene_gles3.cpp, "Set up spec constants"). They were 60 of the
+					// Nest's 90. So those get two lines instead of a thousand. MARK is how they start and nothing else does; after a
+					// new Godot it may not match, and then it's only slower. ?shaders=all turns it off (docs/notes/tech.md).
+					var MARK = '#version 300 es\n#define DISABLE_REFLECTION_PROBE\n#define USE_RADIANCE_MAP\n#define BASE_PASS\n#define APPLY_TONEMAPPING\n', give = gl.shaderSource, make = gl.createShader;
+					if (!/[?&]shaders=all/.test(location.search)) {
+						gl.createShader = function (kind) { var s = make.call(this, kind); if (s) { s.ggVertex = kind === 35633; } return s; };
+						gl.shaderSource = function (s, text) {
+							if (text.lastIndexOf(MARK, 0) === 0) {
+								window.ggSkipped = (window.ggSkipped || 0) + 0.5;
+								text = '#version 300 es\nprecision mediump float;\n' + (s.ggVertex ? 'void main() { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }' : 'out vec4 c; void main() { c = vec4(0.0); }');
+							}
+							return give.call(this, s, text);
+						};
+					}
 					gl.getProgramParameter = function (p, what) { var a = performance.now(), r = ask.call(this, p, what), t = performance.now() - a; meter.waited += t; meter.worst = Math.max(meter.worst, t); return r; };
 				} catch (e) {}
 				function tick(t) { if (!on) { return; } if (last && !document.hidden) { meter.stuck = Math.max(meter.stuck, t - last); } last = document.hidden ? 0 : t; requestAnimationFrame(tick); }
@@ -882,7 +898,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-156696c-1227.0243.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-9e49d97-1227.0906.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -1082,9 +1098,9 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-156696c-1227.0243.js"></script>
+		<script src="gg-9e49d97-1227.0906.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-156696c-1227.0243.pck":8119972,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-2ffc0698aadf.pck":1695380,"gg-art-coloring-d4639738e64d.pck":5857740,"gg-art-icons0-839f297045cc.pck":1231076,"gg-art-icons1-e025a0ef7914.pck":1039660,"gg-art-icons2-c3f63c334043.pck":1212212,"gg-art-icons3-be927f884069.pck":1413980,"gg-art-icons4-565a05f31f99.pck":1107272,"gg-art-icons5-ceff8098b742.pck":1181672,"gg-art-icons6-0c37f4b7c9a3.pck":1891908,"gg-art-icons7-a2736fa1e47d.pck":1313292,"gg-art-icons8-1b5a49db3dff.pck":1880892,"gg-art-images0-0e44a058c2eb.pck":1144160,"gg-art-images1-fba3ddab3724.pck":1079328,"gg-art-images10-15de90f18264.pck":900304,"gg-art-images11-3dd848f57b21.pck":1454888,"gg-art-images12-3d00991677ee.pck":700376,"gg-art-images2-7e88e6b41765.pck":1312344,"gg-art-images3-0af5dc164162.pck":1090968,"gg-art-images4-f20c8083de1d.pck":630336,"gg-art-images5-b08b52cf679d.pck":960380,"gg-art-images6-1706132d564d.pck":1200944,"gg-art-images7-8f3bb0fffff6.pck":1507696,"gg-art-images8-22befd838734.pck":1298620,"gg-art-images9-57fab4664491.pck":992980,"gg-art-latepics-9ada8d1c9fe7.pck":5650568},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-156696c-1227.0243.pck","artPacks":["gg-art-audio-2ffc0698aadf.pck","gg-art-coloring-d4639738e64d.pck","gg-art-icons0-839f297045cc.pck","gg-art-icons1-e025a0ef7914.pck","gg-art-icons2-c3f63c334043.pck","gg-art-icons3-be927f884069.pck","gg-art-icons4-565a05f31f99.pck","gg-art-icons5-ceff8098b742.pck","gg-art-icons6-0c37f4b7c9a3.pck","gg-art-icons7-a2736fa1e47d.pck","gg-art-icons8-1b5a49db3dff.pck","gg-art-images0-0e44a058c2eb.pck","gg-art-images1-fba3ddab3724.pck","gg-art-images10-15de90f18264.pck","gg-art-images11-3dd848f57b21.pck","gg-art-images12-3d00991677ee.pck","gg-art-images2-7e88e6b41765.pck","gg-art-images3-0af5dc164162.pck","gg-art-images4-f20c8083de1d.pck","gg-art-images5-b08b52cf679d.pck","gg-art-images6-1706132d564d.pck","gg-art-images7-8f3bb0fffff6.pck","gg-art-images8-22befd838734.pck","gg-art-images9-57fab4664491.pck","gg-art-latepics-9ada8d1c9fe7.pck"]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-9e49d97-1227.0906.pck":8121188,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-2ffc0698aadf.pck":1695380,"gg-art-coloring-d4639738e64d.pck":5857740,"gg-art-icons0-839f297045cc.pck":1231076,"gg-art-icons1-e025a0ef7914.pck":1039660,"gg-art-icons2-c3f63c334043.pck":1212212,"gg-art-icons3-be927f884069.pck":1413980,"gg-art-icons4-565a05f31f99.pck":1107272,"gg-art-icons5-ceff8098b742.pck":1181672,"gg-art-icons6-0c37f4b7c9a3.pck":1891908,"gg-art-icons7-a2736fa1e47d.pck":1313292,"gg-art-icons8-1b5a49db3dff.pck":1880892,"gg-art-images0-0e44a058c2eb.pck":1144160,"gg-art-images1-fba3ddab3724.pck":1079328,"gg-art-images10-15de90f18264.pck":900304,"gg-art-images11-3dd848f57b21.pck":1454888,"gg-art-images12-3d00991677ee.pck":700376,"gg-art-images2-7e88e6b41765.pck":1312344,"gg-art-images3-0af5dc164162.pck":1090968,"gg-art-images4-f20c8083de1d.pck":630336,"gg-art-images5-b08b52cf679d.pck":960380,"gg-art-images6-1706132d564d.pck":1200944,"gg-art-images7-8f3bb0fffff6.pck":1507696,"gg-art-images8-22befd838734.pck":1298620,"gg-art-images9-57fab4664491.pck":992980,"gg-art-latepics-9ada8d1c9fe7.pck":5650568},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-9e49d97-1227.0906.pck","artPacks":["gg-art-audio-2ffc0698aadf.pck","gg-art-coloring-d4639738e64d.pck","gg-art-icons0-839f297045cc.pck","gg-art-icons1-e025a0ef7914.pck","gg-art-icons2-c3f63c334043.pck","gg-art-icons3-be927f884069.pck","gg-art-icons4-565a05f31f99.pck","gg-art-icons5-ceff8098b742.pck","gg-art-icons6-0c37f4b7c9a3.pck","gg-art-icons7-a2736fa1e47d.pck","gg-art-icons8-1b5a49db3dff.pck","gg-art-images0-0e44a058c2eb.pck","gg-art-images1-fba3ddab3724.pck","gg-art-images10-15de90f18264.pck","gg-art-images11-3dd848f57b21.pck","gg-art-images12-3d00991677ee.pck","gg-art-images2-7e88e6b41765.pck","gg-art-images3-0af5dc164162.pck","gg-art-images4-f20c8083de1d.pck","gg-art-images5-b08b52cf679d.pck","gg-art-images6-1706132d564d.pck","gg-art-images7-8f3bb0fffff6.pck","gg-art-images8-22befd838734.pck","gg-art-images9-57fab4664491.pck","gg-art-latepics-9ada8d1c9fe7.pck"]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
