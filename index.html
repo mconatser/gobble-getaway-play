@@ -321,8 +321,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-2dab211-1227.2052.icon.png" />
-<link rel="apple-touch-icon" href="gg-2dab211-1227.2052.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-736cd5f-1227.2158.icon.png" />
+<link rel="apple-touch-icon" href="gg-736cd5f-1227.2158.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -898,7 +898,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-2dab211-1227.2052.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-736cd5f-1227.2158.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -1098,9 +1098,61 @@ html { background: #7d6bb0; }
 	};
 }());
 		</script>
-		<script src="gg-2dab211-1227.2052.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-2dab211-1227.2052.pck":8910612,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-28d1cb376390.pck":1701660,"gg-art-coloring-d4639738e64d.pck":5857740,"gg-art-icons0-5d448b899a30.pck":1065188,"gg-art-icons1-1ca93565d719.pck":887860,"gg-art-icons2-5415f6a1393d.pck":1043024,"gg-art-icons3-e60e31310ea4.pck":1217764,"gg-art-icons4-2f7da50d6e9c.pck":955432,"gg-art-icons5-9dbbfc543360.pck":1031692,"gg-art-icons6-7017ed6d2935.pck":1646672,"gg-art-icons7-78497a8d7004.pck":1135072,"gg-art-icons8-cc520390f85f.pck":1612536,"gg-art-images0-0e44a058c2eb.pck":1144160,"gg-art-images1-fba3ddab3724.pck":1079328,"gg-art-images10-15de90f18264.pck":900304,"gg-art-images11-3dd848f57b21.pck":1454888,"gg-art-images12-3d00991677ee.pck":700376,"gg-art-images2-7e88e6b41765.pck":1312344,"gg-art-images3-0af5dc164162.pck":1090968,"gg-art-images4-f20c8083de1d.pck":630336,"gg-art-images5-b08b52cf679d.pck":960380,"gg-art-images6-1706132d564d.pck":1200944,"gg-art-images7-8f3bb0fffff6.pck":1507696,"gg-art-images8-22befd838734.pck":1298620,"gg-art-images9-57fab4664491.pck":992980,"gg-art-latepics-152c2b7e1b06.pck":7920812},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-2dab211-1227.2052.pck","artPacks":["gg-art-audio-28d1cb376390.pck","gg-art-coloring-d4639738e64d.pck","gg-art-icons0-5d448b899a30.pck","gg-art-icons1-1ca93565d719.pck","gg-art-icons2-5415f6a1393d.pck","gg-art-icons3-e60e31310ea4.pck","gg-art-icons4-2f7da50d6e9c.pck","gg-art-icons5-9dbbfc543360.pck","gg-art-icons6-7017ed6d2935.pck","gg-art-icons7-78497a8d7004.pck","gg-art-icons8-cc520390f85f.pck","gg-art-images0-0e44a058c2eb.pck","gg-art-images1-fba3ddab3724.pck","gg-art-images10-15de90f18264.pck","gg-art-images11-3dd848f57b21.pck","gg-art-images12-3d00991677ee.pck","gg-art-images2-7e88e6b41765.pck","gg-art-images3-0af5dc164162.pck","gg-art-images4-f20c8083de1d.pck","gg-art-images5-b08b52cf679d.pck","gg-art-images6-1706132d564d.pck","gg-art-images7-8f3bb0fffff6.pck","gg-art-images8-22befd838734.pck","gg-art-images9-57fab4664491.pck","gg-art-latepics-152c2b7e1b06.pck"]};
+// (Dec 27, Mark: "Sarah's turkey game didn't seem to be getting past the first loading screen".) A phone opening an old tab again shows the page
+// it kept, which asks for that day's game files, and those had been cleared away: the turkey walked for ever. So: anything that doesn't
+// come is looked for once more on a fresh page, by itself; after that, or when nothing's moved for a while, there's a button.
+(function () {
+	var shown = false, last = Date.now(), wait = 30000, done = false;
+	function again() {
+		var q = new URLSearchParams(location.search);
+		q.set('v', String(Date.now()));
+		location.replace(location.pathname + '?' + q.toString());
+	}
+	function help(words) {
+		if (shown || done) { return; }
+		shown = true;
+		var box = document.createElement('div');
+		box.id = 'gg-help';
+		box.style.cssText = 'position:fixed;left:0;right:0;bottom:6%;z-index:60;text-align:center;font-family:Fredoka,"Noto Sans",Arial,sans-serif;color:#3a1d10';
+		box.innerHTML = '<div style="display:inline-block;background:#fff8e6;border:4px solid #3a1d10;border-radius:22px;padding:10px 18px;font-size:18px;line-height:1.35;max-width:88%;box-sizing:border-box"><span></span><br><button style="margin-top:8px;font:inherit;font-size:21px;font-weight:700;color:#fff;background:#f58a2a;border:4px solid #3a1d10;border-radius:18px;padding:8px 26px">TRY AGAIN</button></div>';
+		box.querySelector('span').textContent = words;
+		box.querySelector('button').addEventListener('click', again);
+		document.body.appendChild(box);
+	}
+	window.ggFresh = function (why) {
+		if (done) { return; }
+		window.ggKeep('gg:err', 'stuck: ' + String(why).slice(0, 200));
+		var before = 0;
+		try { before = Number(sessionStorage.getItem('gg:fresh')) || 0; sessionStorage.setItem('gg:fresh', String(Date.now())); } catch (e) { before = Date.now(); }
+		if (navigator.onLine === false) {
+			window.addEventListener('online', again);
+			help('No internet just now. Everything you\'ve done is saved.');
+		} else if (Date.now() - before < 120000) {
+			help('The game isn\'t coming down. Everything you\'ve done is saved.');
+		} else {
+			again();
+		}
+	};
+	window.ggMoving = function (patience) { // (Something came: not stuck.)
+		last = Date.now();
+		wait = patience || 30000;
+		var box = document.getElementById('gg-help');
+		if (box && !patience) { box.remove(); shown = false; }
+	};
+	window.ggArrived = function () { done = true; clearInterval(watch); var box = document.getElementById('gg-help'); if (box) { box.remove(); } };
+	var watch = setInterval(function () {
+		if (document.hidden) { last = Date.now(); return; } // (A hidden page is held still by the phone.)
+		if (Date.now() - last > wait && !shown) {
+			window.ggKeep('gg:err', 'stuck: nothing for ' + wait / 1000 + ' s' + (wait > 30000 ? ', starting' : ', coming down'));
+			help('This is taking a while. Everything you\'ve done is saved.');
+		}
+	}, 3000);
+}());
+		</script>
+		<script src="gg-736cd5f-1227.2158.js" onerror="ggFresh('no loader')"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-736cd5f-1227.2158.pck":8992852,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-28d1cb376390.pck":1701660,"gg-art-coloring-d4639738e64d.pck":5857740,"gg-art-icons0-5d448b899a30.pck":1065188,"gg-art-icons1-1ca93565d719.pck":887860,"gg-art-icons2-5415f6a1393d.pck":1043024,"gg-art-icons3-e60e31310ea4.pck":1217764,"gg-art-icons4-2f7da50d6e9c.pck":955432,"gg-art-icons5-9dbbfc543360.pck":1031692,"gg-art-icons6-7017ed6d2935.pck":1646672,"gg-art-icons7-78497a8d7004.pck":1135072,"gg-art-icons8-cc520390f85f.pck":1612536,"gg-art-images0-0e44a058c2eb.pck":1144160,"gg-art-images1-fba3ddab3724.pck":1079328,"gg-art-images10-15de90f18264.pck":900304,"gg-art-images11-3dd848f57b21.pck":1454888,"gg-art-images12-3d00991677ee.pck":700376,"gg-art-images2-7e88e6b41765.pck":1312344,"gg-art-images3-0af5dc164162.pck":1090968,"gg-art-images4-f20c8083de1d.pck":630336,"gg-art-images5-b08b52cf679d.pck":960380,"gg-art-images6-1706132d564d.pck":1200944,"gg-art-images7-8f3bb0fffff6.pck":1507696,"gg-art-images8-22befd838734.pck":1298620,"gg-art-images9-57fab4664491.pck":992980,"gg-art-latepics-152c2b7e1b06.pck":7920812},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-736cd5f-1227.2158.pck","artPacks":["gg-art-audio-28d1cb376390.pck","gg-art-coloring-d4639738e64d.pck","gg-art-icons0-5d448b899a30.pck","gg-art-icons1-1ca93565d719.pck","gg-art-icons2-5415f6a1393d.pck","gg-art-icons3-e60e31310ea4.pck","gg-art-icons4-2f7da50d6e9c.pck","gg-art-icons5-9dbbfc543360.pck","gg-art-icons6-7017ed6d2935.pck","gg-art-icons7-78497a8d7004.pck","gg-art-icons8-cc520390f85f.pck","gg-art-images0-0e44a058c2eb.pck","gg-art-images1-fba3ddab3724.pck","gg-art-images10-15de90f18264.pck","gg-art-images11-3dd848f57b21.pck","gg-art-images12-3d00991677ee.pck","gg-art-images2-7e88e6b41765.pck","gg-art-images3-0af5dc164162.pck","gg-art-images4-f20c8083de1d.pck","gg-art-images5-b08b52cf679d.pck","gg-art-images6-1706132d564d.pck","gg-art-images7-8f3bb0fffff6.pck","gg-art-images8-22befd838734.pck","gg-art-images9-57fab4664491.pck","gg-art-latepics-152c2b7e1b06.pck"]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -1261,6 +1313,10 @@ window.ggSharePhoto = function (b64, name, text) {
 
 	function displayFailureNotice(err) {
 		console.error(err);
+		if (/Failed loading file|Failed to fetch|NetworkError|Load failed|network error/i.test(String(err && err.message || err))) { // (A file that's gone, or no internet.)
+			window.ggFresh(err && err.message || err);
+			return;
+		}
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
@@ -1319,6 +1375,7 @@ window.ggSharePhoto = function (b64, name, text) {
 		engine.start = function () { // (Two frames for the bar to set off before the page is busy; a hidden page draws none, so not forever.)
 			const me = this, given = arguments;
 			window.ggStarting();
+			window.ggMoving(90000); // (A slow phone's a good half a minute reading it.)
 			return new Promise(function (go) {
 				requestAnimationFrame(function () { requestAnimationFrame(go); });
 				setTimeout(go, 150);
@@ -1331,9 +1388,11 @@ window.ggSharePhoto = function (b64, name, text) {
 			const me = this;
 			return Promise.all([file].concat(GODOT_CONFIG['artPacks'] || []).map(function (f) { return fetchPack.call(me, f, f); }));
 		};
+		let got = 0;
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
+					if (current !== got) { got = current; window.ggMoving(); }
 					window.ggBar(current / total * 0.35);
 					statusProgress.value = current;
 					statusProgress.max = total;
@@ -1343,6 +1402,7 @@ window.ggSharePhoto = function (b64, name, text) {
 				}
 			},
 		}).then(() => {
+			window.ggArrived();
 			window.ggBoot = setTimeout(window.ggLoaded, 40000); // (The title takes the picture away itself: Game.hide_loading.)
 			setStatusMode('hidden');
 		}, displayFailureNotice);
