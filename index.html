@@ -321,8 +321,8 @@ html { background: #7d6bb0; }
 	transition: opacity 0.6s;
 }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-53b6891-1229.0000.icon.png" />
-<link rel="apple-touch-icon" href="gg-53b6891-1229.0000.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="gg-6c9ef1a-1229.0036.icon.png" />
+<link rel="apple-touch-icon" href="gg-6c9ef1a-1229.0036.apple-touch-icon.png"/>
 
 	</head>
 	<body>
@@ -427,19 +427,52 @@ html { background: #7d6bb0; }
 						gl.shaderSource = function (s, text) {
 							if (text.lastIndexOf(MARK, 0) === 0) {
 								window.ggSkipped = (window.ggSkipped || 0) + 0.5;
+								s.ggSpare = true;
 								text = '#version 300 es\nprecision mediump float;\n' + (s.ggVertex ? 'void main() { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }' : 'out vec4 c; void main() { c = vec4(0.0); }');
 							}
 							return give.call(this, s, text);
 						};
 					}
+					// (Dec 29.) And nothing's asked about the spares, or of a shader before it's put together: each question makes the page wait for the graphics
+					// chip to catch up. A spare has nothing in it to ask about, so these are the true answers. A shader that won't compile won't link
+					// either, and that one's still asked. 137 programs a visit to the Nest: 1,900 questions fewer.
+					if (!/[?&]shaders=all/.test(location.search)) {
+						var join = gl.attachShader, state = gl.getShaderParameter, spot = gl.getUniformLocation, block = gl.getUniformBlockIndex;
+						gl.attachShader = function (p, s) { if (s && s.ggSpare) { p.ggSpare = true; } return join.call(this, p, s); };
+						gl.getShaderParameter = function (s, what) { return what === 35713 ? true : state.call(this, s, what); };
+						gl.getUniformLocation = function (p, n) { return p && p.ggSpare ? null : spot.call(this, p, n); };
+						gl.getUniformBlockIndex = function (p, n) { return p && p.ggSpare ? 4294967295 : block.call(this, p, n); };
+						ask = (function (real) { return function (p, what) { return p && p.ggSpare && what === 35714 ? true : real.call(this, p, what); }; }(ask));
+					}
 					gl.getProgramParameter = function (p, what) { var a = performance.now(), r = ask.call(this, p, what), t = performance.now() - a; meter.waited += t; meter.worst = Math.max(meter.worst, t); return r; };
 				} catch (e) {}
+				// (Dec 29; Sarah's phone: 26 s for the Nest, 6 of them in one go, 1 of it waiting for shaders, and nothing said what the rest was.)
+				// While a loading picture's up, every call to the graphics chip that can hold the page is timed, by name; the rest of the time they're the browser's own.
+				var CALLS = ['shaderSource', 'compileShader', 'getShaderParameter', 'getShaderInfoLog', 'linkProgram', 'getProgramParameter', 'getUniformLocation', 'getUniformBlockIndex', 'useProgram', 'texImage2D', 'texImage3D', 'texStorage2D', 'texStorage3D', 'texSubImage2D', 'texSubImage3D', 'compressedTexImage2D', 'generateMipmap', 'bufferData', 'bufferSubData', 'drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'readPixels', 'getBufferSubData', 'checkFramebufferStatus', 'getError', 'clear', 'clearBufferfv', 'blitFramebuffer', 'flush', 'finish', 'clientWaitSync'], took = {}, many = {}, real = null;
+				function time(yes) {
+					try {
+						var g = WebGL2RenderingContext.prototype;
+						if (yes && !real) {
+							real = {}; took = {};
+							CALLS.forEach(function (n) {
+								var f = g[n];
+								if (typeof f !== 'function') { return; }
+								real[n] = f; took[n] = 0; many[n] = 0;
+								g[n] = function () { var a = performance.now(), r = f.apply(this, arguments); took[n] += performance.now() - a; many[n]++; return r; };
+							});
+						} else if (!yes && real) {
+							for (var n in real) { g[n] = real[n]; }
+							real = null;
+						}
+					} catch (e) {}
+				}
+				window.ggHeld = function () { return Object.keys(took).filter(function (n) { return took[n] >= 50; }).sort(function (a, b) { return took[b] - took[a]; }).slice(0, 5).map(function (n) { return n + '=' + Math.round(took[n]) + 'x' + many[n]; }).join(','); };
 				function tick(t) { if (!on) { return; } if (last && !document.hidden) { meter.stuck = Math.max(meter.stuck, t - last); } last = document.hidden ? 0 : t; requestAnimationFrame(tick); }
 				window.ggMeter = function (start) {
 					if (on && last) { meter.stuck = Math.max(meter.stuck, performance.now() - last); }
 					var got = [Math.round(meter.links), Math.round(meter.waited), Math.round(meter.worst), Math.round(meter.stuck)].join('|');
 					if (start && on) { return got; }
-					meter = { links: 0, waited: 0, worst: 0, stuck: 0 }; last = 0; on = !!start;
+					meter = { links: 0, waited: 0, worst: 0, stuck: 0 }; last = 0; on = !!start; time(on);
 					if (on) { requestAnimationFrame(tick); }
 					return got;
 				};
@@ -862,7 +895,7 @@ html { background: #7d6bb0; }
 					box.className = 'between ' + look; sky(true); draw(look.split(' ')[0], look.indexOf('flurry') > 0 || xmas); tell([].concat(lines)); show(0); begin(text, work);
 				};
 				window.ggLoaded = function () {
-					var took = startedAt ? Math.round(performance.now() - startedAt) : 0, seen = took ? took + '|' + window.ggMeter(false) : '', left = finish();
+					var took = startedAt ? Math.round(performance.now() - startedAt) : 0, seen = took ? took + '|' + window.ggMeter(false) + '|' + window.ggHeld() : '', left = finish();
 					clearTimeout(hide); clearTimeout(window.ggBoot);
 					hide = setTimeout(function () { box.classList.add('gone'); sky(false); hide = setTimeout(function () { box.classList.add('off'); ['.far', '.mid', '.low', '.walker', '.goal'].forEach(function (n) { part(n).innerHTML = ''; }); }, 620); }, Math.max(0, left - 120)); // (Emptied: its layers give their memory back.)
 					return seen;
@@ -898,7 +931,7 @@ html { background: #7d6bb0; }
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-53b6891-1229.0000.png" alt="" style="display:none">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="gg-6c9ef1a-1229.0036.png" alt="" style="display:none">
 			<progress id="status-progress" style="display:none"></progress>
 			<div id="status-notice"></div>
 		</div>
@@ -1150,9 +1183,9 @@ html { background: #7d6bb0; }
 	}, 3000);
 }());
 		</script>
-		<script src="gg-53b6891-1229.0000.js" onerror="ggFresh('no loader')"></script>
+		<script src="gg-6c9ef1a-1229.0036.js" onerror="ggFresh('no loader')"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-53b6891-1229.0000.pck":9660892,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-17080972a266.pck":1751928,"gg-art-coloring-74f0b9d6f85c.pck":4308720,"gg-art-icons0-86e5cf8cd12c.pck":1185560,"gg-art-icons1-54b96178ac5c.pck":1057676,"gg-art-icons2-be412667999e.pck":1190960,"gg-art-icons3-abc166a969f7.pck":1302796,"gg-art-icons4-a7f7f6cfe264.pck":1156888,"gg-art-icons5-40023cbef593.pck":1178108,"gg-art-icons6-42bd4c4436b4.pck":1790892,"gg-art-icons7-77d5e5b5c1bc.pck":1289248,"gg-art-icons8-e7962182998e.pck":1718304,"gg-art-images0-6a0c5ae7d6fa.pck":508168,"gg-art-images1-47d1c82ab5bc.pck":925760,"gg-art-images10-e1de9730f9d3.pck":1192088,"gg-art-images11-64dd73ef1b61.pck":1551652,"gg-art-images12-78276b20f19a.pck":828432,"gg-art-images2-02344cb413ae.pck":948540,"gg-art-images3-ec6b1ae0eb09.pck":1046524,"gg-art-images4-91ebe3fe95ff.pck":670480,"gg-art-images5-fc7e73963a0e.pck":889544,"gg-art-images6-2b0e2f3d9619.pck":1179016,"gg-art-images7-f302150dac59.pck":1454732,"gg-art-images8-d24d64fc810b.pck":1317264,"gg-art-images9-76350d092e7c.pck":673172,"gg-art-latepics_band-abf789d6e7d8.pck":895824,"gg-art-latepics_carts-228f01296cee.pck":2402932,"gg-art-latepics_look-1d1ed10e4980.pck":1248928,"gg-art-latepics_stamps-1933fa08bf88.pck":180116,"gg-art-latepics_stars-39ca1c8d523a.pck":973524,"gg-art-latepics_tidy-bf28ee4d2f91.pck":2684680},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-53b6891-1229.0000.pck","artPacks":["gg-art-audio-17080972a266.pck","gg-art-coloring-74f0b9d6f85c.pck","gg-art-icons0-86e5cf8cd12c.pck","gg-art-icons1-54b96178ac5c.pck","gg-art-icons2-be412667999e.pck","gg-art-icons3-abc166a969f7.pck","gg-art-icons4-a7f7f6cfe264.pck","gg-art-icons5-40023cbef593.pck","gg-art-icons6-42bd4c4436b4.pck","gg-art-icons7-77d5e5b5c1bc.pck","gg-art-icons8-e7962182998e.pck","gg-art-images0-6a0c5ae7d6fa.pck","gg-art-images1-47d1c82ab5bc.pck","gg-art-images10-e1de9730f9d3.pck","gg-art-images11-64dd73ef1b61.pck","gg-art-images12-78276b20f19a.pck","gg-art-images2-02344cb413ae.pck","gg-art-images3-ec6b1ae0eb09.pck","gg-art-images4-91ebe3fe95ff.pck","gg-art-images5-fc7e73963a0e.pck","gg-art-images6-2b0e2f3d9619.pck","gg-art-images7-f302150dac59.pck","gg-art-images8-d24d64fc810b.pck","gg-art-images9-76350d092e7c.pck","gg-art-latepics_band-abf789d6e7d8.pck","gg-art-latepics_carts-228f01296cee.pck","gg-art-latepics_look-1d1ed10e4980.pck","gg-art-latepics_stamps-1933fa08bf88.pck","gg-art-latepics_stars-39ca1c8d523a.pck","gg-art-latepics_tidy-bf28ee4d2f91.pck"]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"gg-engine-c91d71625bc4","experimentalVK":true,"fileSizes":{"gg-6c9ef1a-1229.0036.pck":9664988,"gg-engine-c91d71625bc4.wasm":39514754,"gg-art-audio-17080972a266.pck":1751928,"gg-art-coloring-74f0b9d6f85c.pck":4308720,"gg-art-icons0-86e5cf8cd12c.pck":1185560,"gg-art-icons1-54b96178ac5c.pck":1057676,"gg-art-icons2-be412667999e.pck":1190960,"gg-art-icons3-abc166a969f7.pck":1302796,"gg-art-icons4-a7f7f6cfe264.pck":1156888,"gg-art-icons5-40023cbef593.pck":1178108,"gg-art-icons6-42bd4c4436b4.pck":1790892,"gg-art-icons7-77d5e5b5c1bc.pck":1289248,"gg-art-icons8-e7962182998e.pck":1718304,"gg-art-images0-6a0c5ae7d6fa.pck":508168,"gg-art-images1-47d1c82ab5bc.pck":925760,"gg-art-images10-e1de9730f9d3.pck":1192088,"gg-art-images11-64dd73ef1b61.pck":1551652,"gg-art-images12-78276b20f19a.pck":828432,"gg-art-images2-02344cb413ae.pck":948540,"gg-art-images3-ec6b1ae0eb09.pck":1046524,"gg-art-images4-91ebe3fe95ff.pck":670480,"gg-art-images5-fc7e73963a0e.pck":889544,"gg-art-images6-2b0e2f3d9619.pck":1179016,"gg-art-images7-f302150dac59.pck":1454732,"gg-art-images8-d24d64fc810b.pck":1317264,"gg-art-images9-76350d092e7c.pck":673172,"gg-art-latepics_band-abf789d6e7d8.pck":895824,"gg-art-latepics_carts-228f01296cee.pck":2402932,"gg-art-latepics_look-1d1ed10e4980.pck":1248928,"gg-art-latepics_stamps-1933fa08bf88.pck":180116,"gg-art-latepics_stars-39ca1c8d523a.pck":973524,"gg-art-latepics_tidy-bf28ee4d2f91.pck":2684680},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"gg-6c9ef1a-1229.0036.pck","artPacks":["gg-art-audio-17080972a266.pck","gg-art-coloring-74f0b9d6f85c.pck","gg-art-icons0-86e5cf8cd12c.pck","gg-art-icons1-54b96178ac5c.pck","gg-art-icons2-be412667999e.pck","gg-art-icons3-abc166a969f7.pck","gg-art-icons4-a7f7f6cfe264.pck","gg-art-icons5-40023cbef593.pck","gg-art-icons6-42bd4c4436b4.pck","gg-art-icons7-77d5e5b5c1bc.pck","gg-art-icons8-e7962182998e.pck","gg-art-images0-6a0c5ae7d6fa.pck","gg-art-images1-47d1c82ab5bc.pck","gg-art-images10-e1de9730f9d3.pck","gg-art-images11-64dd73ef1b61.pck","gg-art-images12-78276b20f19a.pck","gg-art-images2-02344cb413ae.pck","gg-art-images3-ec6b1ae0eb09.pck","gg-art-images4-91ebe3fe95ff.pck","gg-art-images5-fc7e73963a0e.pck","gg-art-images6-2b0e2f3d9619.pck","gg-art-images7-f302150dac59.pck","gg-art-images8-d24d64fc810b.pck","gg-art-images9-76350d092e7c.pck","gg-art-latepics_band-abf789d6e7d8.pck","gg-art-latepics_carts-228f01296cee.pck","gg-art-latepics_look-1d1ed10e4980.pck","gg-art-latepics_stamps-1933fa08bf88.pck","gg-art-latepics_stars-39ca1c8d523a.pck","gg-art-latepics_tidy-bf28ee4d2f91.pck"]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
