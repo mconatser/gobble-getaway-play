@@ -16,7 +16,7 @@ gg-art-images11-64dd73ef1b61.pck
 gg-art-images12-78276b20f19a.pck
 gg-art-images2-02344cb413ae.pck
 gg-art-images3-ec6b1ae0eb09.pck
-gg-art-images4-fda15282ac04.pck
+gg-art-images4-b8f6486cf729.pck
 gg-art-images5-fc7e73963a0e.pck
 gg-art-images6-2b0e2f3d9619.pck
 gg-art-images7-f302150dac59.pck
