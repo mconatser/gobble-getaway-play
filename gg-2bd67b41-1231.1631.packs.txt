@@ -35,7 +35,7 @@ gg-art-latepics_band-abf789d6e7d8.pck
 gg-art-latepics_carts-6afca187bb06.pck
 gg-art-latepics_far-21219ad53346.pck
 gg-art-latepics_look-cc2ec3ea67de.pck
-gg-art-latepics_quest-158855480f74.pck
+gg-art-latepics_quest-d435530bff10.pck
 gg-art-latepics_stamps-c4d5f38fdd5b.pck
 gg-art-latepics_stars-9ac29ad57268.pck
 gg-art-latepics_tidy-7f161b4c91c7.pck
